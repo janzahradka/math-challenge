@@ -35,13 +35,13 @@ test('hvězdy podle průměru', () => {
 test('prefixové vyhodnocení a penalizace', () => {
   const r = new Round(LEVELS[0], GAME, 10);
   r.problem = { text: 'x', answers: ['10'] };
-  assert.equal(r.press('1'), 'typing');
-  assert.equal(r.press('5'), 'wrong');
+  assert.equal(r.press('1', 0), 'typing');
+  assert.equal(r.press('5', 100), 'wrong');
   assert.equal(r.input, '');
   assert.equal(r.mistakes, 1);
   assert.equal(r.remainingMs, 70000 - 3000);
-  assert.equal(r.press('1'), 'typing');
-  assert.equal(r.press('0'), 'correct');
+  assert.equal(r.press('1', 2000), 'typing');
+  assert.equal(r.press('0', 2100), 'correct');
   assert.equal(r.solved, 1);
 });
 
@@ -116,4 +116,20 @@ test('mocniny a dělení beze zbytku', () => {
     else assert.equal(v, Number(p.text.slice(0, -1)) ** 2);
     assert.ok(Number(p.text.replace(/[√²]/g, '')) <= 1000);
   }
+});
+
+test('mrtvé pásmo po chybě: rychlé stisky = jedna chyba', () => {
+  const r = new Round(LEVELS[0], GAME, 10);
+  r.problem = { text: 'x', answers: ['11'] };
+  assert.equal(r.press('-', 1000), 'wrong');
+  assert.equal(r.press('1', 1200), 'deadband');
+  assert.equal(r.press('1', 1500), 'deadband'); // pásmo se prodlužuje
+  assert.equal(r.mistakes, 1);
+  assert.equal(r.press('1', 2200), 'typing'); // po pauze už normálně
+  assert.equal(r.press('1', 2350), 'correct');
+
+  r.problem = { text: 'y', answers: ['09'] };
+  assert.equal(r.press('1', 3000), 'wrong');
+  assert.equal(r.press('9', 3150), 'deadband');
+  assert.equal(r.mistakes, 2);
 });

@@ -35,6 +35,10 @@ Lokální náhled: `python -m http.server 8765` v kořeni repa.
 - Hvězdy po vyřešení všech příkladů podle průměrného času na příklad
   (včetně penalizací): ≤ 3 s → 3, ≤ 5 s → 2, jinak 1.
 - Při odchodu z aplikace (`visibilitychange`) se čas zastaví.
+- Mrtvé pásmo po chybě (`wrongDeadbandSeconds`, 0,6 s): další stisky se
+  ignorují, dokud mezi nimi nebude pauza delší než mez; klávesnice je
+  mezitím ztlumená. Rychle dopsaný zbytek špatného čísla („-11“ místo
+  „11“) = jedna chyba. Vyžádal uživatel 2026-12-20, v předloze to vadilo.
 - Všechna čísla jsou parametry v `js/config.js`, budou se dolaďovat.
 
 ## Levely (pojmenované podle obsahu, v tomhle pořadí)

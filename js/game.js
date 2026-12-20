@@ -22,9 +22,14 @@ export class Round {
     this.mistakes = 0;
     this.solved = 0;
     this.input = '';
+    this.lastWrongAt = -Infinity; // čas posledního stisku patřícího k chybě
     this.finished = false;
     this.timedOut = false;
     this.problem = generateProblem(level, rnd);
+  }
+
+  inDeadband(nowMs) {
+    return nowMs - this.lastWrongAt < this.game.wrongDeadbandSeconds * 1000;
   }
 
   get remainingMs() {
@@ -45,13 +50,20 @@ export class Round {
 
   // Zpracuje stisk klávesy ('0'–'9', '-', '.', ':').
   // Stisk je v pořádku, dokud je vstup začátkem některé přijatelné odpovědi.
-  // Vrací 'typing' | 'correct' | 'wrong' | 'finished' | 'timeout' | 'ignored'.
-  press(key) {
+  // nowMs = čas stisku (ms); po chybě se stisky v mrtvém pásmu ignorují
+  // a každý takový stisk pásmo prodlouží.
+  // Vrací 'typing' | 'correct' | 'wrong' | 'finished' | 'timeout' | 'ignored' | 'deadband'.
+  press(key, nowMs = 0) {
     if (this.finished) return 'ignored';
+    if (nowMs - this.lastWrongAt < this.game.wrongDeadbandSeconds * 1000) {
+      this.lastWrongAt = nowMs;
+      return 'deadband';
+    }
     const next = this.input + key;
     const { answers } = this.problem;
     if (!answers.some((a) => a.startsWith(next))) {
       this.input = '';
+      this.lastWrongAt = nowMs;
       this.mistakes += 1;
       this.penaltyMs += this.game.wrongPenaltySeconds * 1000;
       if (this.remainingMs <= 0) {

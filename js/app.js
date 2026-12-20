@@ -108,6 +108,19 @@ function renderTime() {
   $('penalty').textContent = round.mistakes ? `chyby: ${round.mistakes} (−${pen} s)` : '';
 }
 
+// Během mrtvého pásma po chybě je klávesnice ztlumená.
+let blockTimer = 0;
+function blockKeypad() {
+  const pad = $('keypad');
+  pad.classList.add('blocked');
+  clearTimeout(blockTimer);
+  const check = () => {
+    if (round && round.inDeadband(performance.now())) blockTimer = setTimeout(check, 50);
+    else pad.classList.remove('blocked');
+  };
+  blockTimer = setTimeout(check, 50);
+}
+
 function setFeedback(kind, note = '') {
   const fb = $('feedback');
   clearTimeout(feedbackTimer);
@@ -181,7 +194,9 @@ function runCountdown() {
 function handleKey(key) {
   if (!round || !running) return;
   const prev = round.problem;
-  const outcome = round.press(key);
+  const now = performance.now();
+  const outcome = round.press(key, now);
+  if (outcome === 'wrong' || outcome === 'deadband') blockKeypad();
   if (outcome === 'wrong') setFeedback('wrong');
   if (outcome === 'correct' || outcome === 'finished') setFeedback('correct', prev.note);
   if (outcome === 'finished' || outcome === 'timeout') {

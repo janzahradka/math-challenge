@@ -12,6 +12,11 @@ export const GAME = {
   // Kolik sekund strhne každá chybná odpověď.
   wrongPenaltySeconds: 3,
 
+  // Po chybě se ignorují další stisky, dokud mezi nimi není pauza delší
+  // než tahle mez. Rychle dopsané zbytky špatného čísla („-11“ místo „11“,
+  // „19“ místo „09“) se tak počítají jako jedna chyba.
+  wrongDeadbandSeconds: 0.6,
+
   // Odpočet před startem kola (3, 2, 1).
   countdownSeconds: 3,
 
