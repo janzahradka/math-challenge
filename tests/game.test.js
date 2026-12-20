@@ -143,9 +143,9 @@ test('drill: každý příklad 3×, nikdy dvakrát po sobě', () => {
   }
   const lvl = LEVELS.find((l) => l.id === 'runway');
   const r = new Round(lvl, GAME, 10, Math.random, { drill: lvl.drill });
-  assert.equal(r.length, 12);
+  assert.equal(r.length, lvl.drill.unique * lvl.drill.repeats);
   assert.equal(new Set(r.queue.map((p) => p.text)).size, 4);
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < r.length; i++) {
     assert.equal(r.problem, r.queue[i]);
     for (const ch of r.problem.answers[0]) r.press(ch, i * 10000);
   }
@@ -157,7 +157,7 @@ test('drill u násobilky a mocnin: 4 různé příklady', () => {
     const lvl = LEVELS.find((l) => l.id === id);
     for (let k = 0; k < 200; k++) {
       const r = new Round(lvl, GAME, 10, Math.random, { drill: lvl.drill });
-      assert.equal(r.length, 12);
+      assert.equal(r.length, lvl.drill.unique * lvl.drill.repeats);
       assert.equal(new Set(r.queue.map((p) => p.text)).size, 4);
     }
   }

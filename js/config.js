@@ -90,7 +90,7 @@ export const LEVELS = [
     name: 'Násobilka a dělení',
     short: 'Násobilka',
     example: '96 ÷ 4 = ?',
-    drill: { unique: 4, repeats: 3 },
+    drill: { unique: 4, repeats: 6 },
     variants: [
       { ops: [['*']], operands: [{ min: 2, max: 10 }, { min: 2, max: 10 }] },
       { ops: [['/']], operands: [{ min: 4, max: 100 }, { min: 2, max: 9 }] },
@@ -115,7 +115,7 @@ export const LEVELS = [
     name: 'Mocniny a odmocniny',
     short: 'x² a √',
     example: '13², √361',
-    drill: { unique: 4, repeats: 3 },
+    drill: { unique: 4, repeats: 6 },
     type: 'powers',
     base: { min: 2, max: 31 }, // 31² = 961, tedy do 1000
     kinds: ['square', 'root'],
@@ -139,9 +139,9 @@ export const LEVELS = [
     short: 'Dráhy',
     example: 'RWY 13 → ?',
     type: 'runway',
-    // Drill: kolo z `unique` různých drah, každá `repeats`× (12 otázek),
+    // Drill: kolo z `unique` různých drah, každá `repeats`× (24 otázek),
     // promíchané tak, aby stejná dráha nešla hned po sobě.
-    drill: { unique: 4, repeats: 3 },
+    drill: { unique: 4, repeats: 6 },
   },
   {
     id: 'feet-meters',
