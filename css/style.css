@@ -221,8 +221,8 @@ button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
   grid-template-columns: repeat(3, 1fr);
   grid-auto-rows: minmax(64px, 1fr);
   gap: 10px;
-  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
-  max-height: 66dvh;
+  padding: 16px 16px 10px;
+  max-height: 60dvh;
 }
 .keypad button {
   border: 1px solid #023a5a;
@@ -234,6 +234,23 @@ button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3);
 }
 .keypad.blocked button { opacity: .45; }
+.dunno {
+  margin: 0 16px max(16px, env(safe-area-inset-bottom));
+  padding: 14px;
+  border: 2px solid rgba(255, 255, 255, .8);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, .3);
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+.answer.revealed {
+  color: #0b5c7e;
+  background: #fff6a8;
+  border-radius: 8px;
+  padding: 0 .2em;
+}
+.feedback.reveal { opacity: 1; color: #fff; background: rgba(0, 0, 0, .35); font-size: 1.3rem; }
 .keypad button.pressed { filter: brightness(1.35); transform: translateY(1px); }
 
 .countdown {

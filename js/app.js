@@ -106,8 +106,10 @@ function renderTime() {
   $('time-left').textContent = fmtSec(remaining);
   $('timebar-fill').style.width = `${(round.remainingMs / round.limitMs) * 100}%`;
   $('timebar-fill').classList.toggle('low', remaining < round.length * 1.5);
-  const pen = round.penaltyMs / 1000;
-  $('penalty').textContent = round.mistakes ? `chyby: ${round.mistakes} (−${pen} s)` : '';
+  const parts = [];
+  if (round.mistakes) parts.push(`chyby: ${round.mistakes}`);
+  if (round.skipped) parts.push(`nevím: ${round.skipped}`);
+  $('penalty').textContent = parts.length ? `${parts.join(', ')} (−${round.penaltyMs / 1000} s)` : '';
 }
 
 // Během mrtvého pásma po chybě je klávesnice ztlumená.
@@ -118,7 +120,7 @@ function blockKeypad() {
   clearTimeout(blockTimer);
   const check = () => {
     if (round && round.inDeadband(performance.now())) blockTimer = setTimeout(check, 50);
-    else pad.classList.remove('blocked');
+    else if (!round?.revealing) pad.classList.remove('blocked');
   };
   blockTimer = setTimeout(check, 50);
 }
@@ -150,7 +152,7 @@ function frame(now) {
 }
 
 function resume() {
-  if (!round || round.finished || running || countdownTimer) return;
+  if (!round || round.finished || round.revealing || running || countdownTimer) return;
   running = true;
   lastFrame = performance.now();
   rafId = requestAnimationFrame(frame);
@@ -174,8 +176,7 @@ function startRound(lvl, drill = drillMode && lvl === level) {
   level = lvl;
   round = new Round(level, GAME, store.length, Math.random, drill ? { drill: level.drill } : {});
   setupKeypad();
-  $('feedback').textContent = '';
-  $('feedback').className = 'feedback';
+  stopRevealUi();
   renderGame();
   show('game');
   runCountdown();
@@ -218,6 +219,53 @@ function handleKey(key) {
   renderGame();
 }
 
+// ---------- „Nevím“: ukázat správnou odpověď ----------
+let revealTimer = 0;
+let revealLeft = 0;
+
+function startReveal() {
+  if (!round || !running) return;
+  const answer = round.skip();
+  if (answer === null) return;
+  pause();
+  clearTimeout(feedbackTimer);
+  renderGame();
+  const shown = answer.replace('-', '−');
+  $('answer-text').textContent = shown;
+  $('answer-text').classList.add('revealed');
+  const fb = $('feedback');
+  fb.className = 'feedback reveal';
+  fb.textContent = `Správně je ${shown}${round.problem.unit ? ` ${round.problem.unit}` : ''} — zapamatuj si`;
+  $('keypad').classList.add('blocked');
+  revealLeft = GAME.revealSeconds;
+  const tick = () => {
+    $('dunno').textContent = `Dál (${revealLeft})`;
+    if (revealLeft <= 0) { finishReveal(); return; }
+    revealLeft -= 1;
+    revealTimer = setTimeout(tick, 1000);
+  };
+  tick();
+}
+
+function stopRevealUi() {
+  clearTimeout(revealTimer);
+  revealTimer = 0;
+  $('answer-text').classList.remove('revealed');
+  $('dunno').textContent = 'Nevím';
+  $('keypad').classList.remove('blocked');
+  $('feedback').className = 'feedback';
+  $('feedback').textContent = '';
+}
+
+function finishReveal() {
+  if (!round || !round.revealing) return;
+  stopRevealUi();
+  const outcome = round.advance();
+  renderGame();
+  if (outcome === 'finished' || outcome === 'timeout') { endRound(); return; }
+  resume();
+}
+
 function endRound() {
   pause();
   const r = round.result();
@@ -235,6 +283,7 @@ function endRound() {
   $('result-stars').setAttribute('aria-label', `${r.stars} hvězdy`);
   $('r-solved').textContent = `${r.solved}/${r.length}`;
   $('r-mistakes').textContent = r.mistakes ? `${r.mistakes} (−${r.mistakes * GAME.wrongPenaltySeconds} s)` : '0';
+  $('r-skipped').textContent = r.skipped ? `${r.skipped} (−${r.skipped * GAME.skipPenaltySeconds} s)` : '0';
   $('r-time').textContent = `${fmtSec(r.usedSeconds)} s`;
   $('r-avg').textContent = r.solved ? `${fmtSec(r.avgSeconds)} s` : '–';
   $('result-hint').textContent = r.complete ? hintFor(r.stars) : 'Zkus to znovu, příště to stihneš!';
@@ -250,6 +299,7 @@ function hintFor(stars) {
 
 function quit() {
   pause();
+  stopRevealUi();
   clearTimeout(countdownTimer);
   countdownTimer = 0;
   $('countdown').classList.remove('active');
@@ -277,6 +327,10 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'Escape' && round) quit();
 });
 
+$('dunno').addEventListener('click', () => {
+  if (round?.revealing) finishReveal();
+  else startReveal();
+});
 $('quit').onclick = quit;
 $('again').onclick = () => startRound(level);
 $('to-menu').onclick = () => { renderMenu(); show('menu'); };

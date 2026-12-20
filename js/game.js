@@ -59,6 +59,8 @@ export class Round {
     this.solved = 0;
     this.input = '';
     this.lastWrongAt = -Infinity; // čas posledního stisku patřícího k chybě
+    this.skipped = 0; // kolikrát hráč stiskl „Nevím“
+    this.revealing = false; // právě se ukazuje správná odpověď
     this.finished = false;
     this.timedOut = false;
     this.problem = this.queue ? this.queue[0] : generateProblem(level, rnd);
@@ -90,7 +92,7 @@ export class Round {
   // a každý takový stisk pásmo prodlouží.
   // Vrací 'typing' | 'correct' | 'wrong' | 'finished' | 'timeout' | 'ignored' | 'deadband'.
   press(key, nowMs = 0) {
-    if (this.finished) return 'ignored';
+    if (this.finished || this.revealing) return 'ignored';
     if (nowMs - this.lastWrongAt < this.game.wrongDeadbandSeconds * 1000) {
       this.lastWrongAt = nowMs;
       return 'deadband';
@@ -113,6 +115,10 @@ export class Round {
       this.input = next;
       return 'typing';
     }
+    return this.nextProblem();
+  }
+
+  nextProblem() {
     this.input = '';
     this.solved += 1;
     if (this.solved >= this.length) {
@@ -125,6 +131,30 @@ export class Round {
     return 'correct';
   }
 
+  // „Nevím“: strhne penalizaci a vrátí správnou odpověď k zobrazení.
+  // Příklad se pak uzavře voláním advance() (po zobrazení odpovědi).
+  skip() {
+    if (this.finished || this.revealing) return null;
+    this.skipped += 1;
+    this.penaltyMs += this.game.skipPenaltySeconds * 1000;
+    this.input = '';
+    this.revealing = true;
+    return this.problem.reveal ?? this.problem.answers[0];
+  }
+
+  // Po zobrazení odpovědi: další příklad (nebo konec, pokud penalizace
+  // vyčerpala čas). Vrací 'correct' | 'finished' | 'timeout'.
+  advance() {
+    if (!this.revealing) return 'ignored';
+    this.revealing = false;
+    if (this.remainingMs <= 0) {
+      this.finished = true;
+      this.timedOut = true;
+      return 'timeout';
+    }
+    return this.nextProblem();
+  }
+
   result() {
     const usedSeconds = (this.limitMs - this.remainingMs) / 1000;
     const avgSeconds = this.solved ? usedSeconds / this.solved : Infinity;
@@ -134,6 +164,7 @@ export class Round {
       solved: this.solved,
       length: this.length,
       mistakes: this.mistakes,
+      skipped: this.skipped,
       usedSeconds,
       remainingSeconds: this.remainingMs / 1000,
       avgSeconds,

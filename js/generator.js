@@ -127,6 +127,7 @@ function feetMeters(level, rnd) {
     join: '≈',
     unit,
     answers,
+    reveal: String(Math.round(exact)),
     note: `≈ ${Math.round(exact)} ${unit}`,
   };
 }

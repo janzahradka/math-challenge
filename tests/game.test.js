@@ -162,3 +162,20 @@ test('drill u násobilky a mocnin: 4 různé příklady', () => {
     }
   }
 });
+
+test('Nevím: ukáže odpověď, strhne penalizaci, pak další příklad', () => {
+  const r = new Round(LEVELS[0], GAME, 10);
+  r.problem = { text: 'x', answers: ['7'] };
+  assert.equal(r.skip(), '7');
+  assert.equal(r.press('7', 0), 'ignored'); // během zobrazení se neťuká
+  assert.equal(r.skip(), null);
+  assert.equal(r.remainingMs, 70000 - GAME.skipPenaltySeconds * 1000);
+  assert.equal(r.advance(), 'correct');
+  assert.equal(r.solved, 1);
+  assert.equal(r.result().skipped, 1);
+
+  const lvl = LEVELS.find((l) => l.id === 'feet-meters');
+  const f = new Round(lvl, GAME, 10);
+  const shown = f.skip();
+  assert.ok(f.problem.answers.includes(shown), `${f.problem.text}: ${shown}`);
+});

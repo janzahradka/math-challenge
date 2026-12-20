@@ -39,6 +39,10 @@ Lokální náhled: `python -m http.server 8765` v kořeni repa.
   ignorují, dokud mezi nimi nebude pauza delší než mez; klávesnice je
   mezitím ztlumená. Rychle dopsaný zbytek špatného čísla („-11“ místo
   „11“) = jedna chyba. Vyžádal uživatel 2026-12-20, v předloze to vadilo.
+- Tlačítko „Nevím“ (pod klávesnicí): ukáže správnou odpověď na
+  `revealSeconds` (10 s, „Dál“ zkrátí), čas kola mezitím stojí, příklad
+  se počítá jako hotový a strhne se `skipPenaltySeconds` (7 s). U převodu
+  stop se ukáže přesná hodnota podle poměru (`reveal`).
 - Všechna čísla jsou parametry v `js/config.js`, budou se dolaďovat.
 
 ## Levely (pojmenované podle obsahu, v tomhle pořadí)
