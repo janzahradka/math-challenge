@@ -151,3 +151,14 @@ test('drill: každý příklad 3×, nikdy dvakrát po sobě', () => {
   }
   assert.ok(r.result().complete);
 });
+
+test('drill u násobilky a mocnin: 4 různé příklady', () => {
+  for (const id of ['times-table', 'powers']) {
+    const lvl = LEVELS.find((l) => l.id === id);
+    for (let k = 0; k < 200; k++) {
+      const r = new Round(lvl, GAME, 10, Math.random, { drill: lvl.drill });
+      assert.equal(r.length, 12);
+      assert.equal(new Set(r.queue.map((p) => p.text)).size, 4);
+    }
+  }
+});

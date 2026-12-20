@@ -55,7 +55,8 @@ Lokální náhled: `python -m http.server 8765` v kořeni repa.
    — navíc **Drill** (`drill: {unique: 4, repeats: 3}`): 12 otázek ze 4 drah,
    každá 3×, jako 3 promíchané bloky bez opakování hned po sobě
    (A B C D | B D C A | C A D B). Cíl: namemorovat dvojice. Nejlepší
-   výsledek drillu se ukládá pod klíčem `drill`. Jde zapnout u kteréhokoli levelu.
+   výsledek drillu se ukládá pod klíčem `drill`. Zapnutý i u násobilky
+   a mocnin; jde přidat ke kterémukoli levelu.
 9. Stopy a metry podle poměru 1000 ft ≈ 300 m s **pevnou** tolerancí
    ±100 ft / ±30 m (ne procentem — u velkých čísel by povolovalo velkou
    chybu). 1000 m ≈ 3333 ft → projde 3300 i 3400. Po odpovědi ukáže
