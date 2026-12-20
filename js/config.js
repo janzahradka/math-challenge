@@ -44,6 +44,7 @@ export const GAME = {
 //   type        'arithmetic' (výchozí) | 'powers' | 'time' | 'runway' | 'feetMeters'
 //   keys        volitelné přejmenování kláves, např. { '.': ':' }
 //   secondsPerQuestion  volitelně jiná časová dotace než GAME.secondsPerQuestion
+//   drill       volitelně { unique, repeats } — přidá v menu tlačítko Drill
 //
 // arithmetic, jednoduchý zápis:
 //   terms       počet čísel v příkladu
@@ -136,6 +137,9 @@ export const LEVELS = [
     short: 'Dráhy',
     example: 'RWY 13 → ?',
     type: 'runway',
+    // Drill: kolo z `unique` různých drah, každá `repeats`× (12 otázek),
+    // promíchané tak, aby stejná dráha nešla hned po sobě.
+    drill: { unique: 4, repeats: 3 },
   },
   {
     id: 'feet-meters',

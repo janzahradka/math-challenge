@@ -52,6 +52,10 @@ Lokální náhled: `python -m http.server 8765` v kořeni repa.
 7. Čas letu h:mm (1:13 + 76 min = 2:29), klávesa „.“ je tu „:“,
    minuty vždy dvoumístně, většinou přechod přes celou hodinu
 8. Protiběžná dráha: ±18, vždy dvoumístně (22 → 04), 18 ↔ 36 (00 neexistuje)
+   — navíc **Drill** (`drill: {unique: 4, repeats: 3}`): 12 otázek ze 4 drah,
+   každá 3×, jako 3 promíchané bloky bez opakování hned po sobě
+   (A B C D | B D C A | C A D B). Cíl: namemorovat dvojice. Nejlepší
+   výsledek drillu se ukládá pod klíčem `drill`. Jde zapnout u kteréhokoli levelu.
 9. Stopy a metry podle poměru 1000 ft ≈ 300 m s **pevnou** tolerancí
    ±100 ft / ±30 m (ne procentem — u velkých čísel by povolovalo velkou
    chybu). 1000 m ≈ 3333 ft → projde 3300 i 3400. Po odpovědi ukáže

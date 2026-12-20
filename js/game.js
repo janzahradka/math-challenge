@@ -10,10 +10,46 @@ export function starsFor(avgSeconds, rules) {
   return 0;
 }
 
+// Pořadí pro drill: `repeats` náhodných permutací n příkladů za sebou,
+// na švu dvou permutací se nesmí opakovat stejný příklad.
+// Např. A B C D | B D C A | C A D B.
+export function drillOrder(n, repeats, rnd = Math.random) {
+  const shuffle = () => {
+    const a = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const order = [];
+  for (let r = 0; r < repeats; r++) {
+    let block = shuffle();
+    for (let t = 0; n > 1 && block[0] === order[order.length - 1] && t < 100; t++) block = shuffle();
+    if (n > 1 && block[0] === order[order.length - 1]) block.push(block.shift());
+    order.push(...block);
+  }
+  return order;
+}
+
+// Drill: několik různých příkladů, každý se v kole několikrát zopakuje.
+function drillQueue(level, drill, rnd) {
+  const unique = [];
+  for (let t = 0; unique.length < drill.unique && t < 1000; t++) {
+    const p = generateProblem(level, rnd);
+    if (!unique.some((u) => u.text === p.text)) unique.push(p);
+  }
+  return drillOrder(unique.length, drill.repeats, rnd).map((i) => unique[i]);
+}
+
 export class Round {
-  constructor(level, game, length, rnd = Math.random) {
+  // options.drill = { unique, repeats } → délka kola = unique × repeats
+  constructor(level, game, length, rnd = Math.random, options = {}) {
     this.level = level;
     this.game = game;
+    this.queue = options.drill ? drillQueue(level, options.drill, rnd) : null;
+    this.drill = !!this.queue;
+    if (this.queue) length = this.queue.length;
     this.length = length;
     this.rnd = rnd;
     this.limitMs = length * (level.secondsPerQuestion ?? game.secondsPerQuestion) * 1000;
@@ -25,7 +61,7 @@ export class Round {
     this.lastWrongAt = -Infinity; // čas posledního stisku patřícího k chybě
     this.finished = false;
     this.timedOut = false;
-    this.problem = generateProblem(level, rnd);
+    this.problem = this.queue ? this.queue[0] : generateProblem(level, rnd);
   }
 
   inDeadband(nowMs) {
@@ -83,7 +119,9 @@ export class Round {
       this.finished = true;
       return 'finished';
     }
-    this.problem = generateProblem(this.level, this.rnd, this.problem.text);
+    this.problem = this.queue
+      ? this.queue[this.solved]
+      : generateProblem(this.level, this.rnd, this.problem.text);
     return 'correct';
   }
 

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GAME, LEVELS } from '../js/config.js';
 import { generateProblem, evaluate, formatProblem } from '../js/generator.js';
-import { Round, starsFor } from '../js/game.js';
+import { Round, starsFor, drillOrder } from '../js/game.js';
 
 test('příklady všech levelů dodržují rozsahy', () => {
   for (const level of LEVELS) {
@@ -132,4 +132,22 @@ test('mrtvé pásmo po chybě: rychlé stisky = jedna chyba', () => {
   assert.equal(r.press('1', 3000), 'wrong');
   assert.equal(r.press('9', 3150), 'deadband');
   assert.equal(r.mistakes, 2);
+});
+
+test('drill: každý příklad 3×, nikdy dvakrát po sobě', () => {
+  for (let k = 0; k < 2000; k++) {
+    const order = drillOrder(4, 3);
+    assert.equal(order.length, 12);
+    for (let i = 0; i < 4; i++) assert.equal(order.filter((x) => x === i).length, 3);
+    for (let i = 1; i < 12; i++) assert.notEqual(order[i], order[i - 1], order.join(','));
+  }
+  const lvl = LEVELS.find((l) => l.id === 'runway');
+  const r = new Round(lvl, GAME, 10, Math.random, { drill: lvl.drill });
+  assert.equal(r.length, 12);
+  assert.equal(new Set(r.queue.map((p) => p.text)).size, 4);
+  for (let i = 0; i < 12; i++) {
+    assert.equal(r.problem, r.queue[i]);
+    for (const ch of r.problem.answers[0]) r.press(ch, i * 10000);
+  }
+  assert.ok(r.result().complete);
 });

@@ -61,8 +61,10 @@ function renderMenu() {
         <div class="stars" aria-label="Nejlepší: ${best?.stars ?? 0} hvězdy">${starsHtml(best?.stars ?? 0)}</div>
         <button class="btn start">Start</button>
         ${best ? `<p class="level-best">${fmtSec(best.usedSeconds)} s</p>` : ''}
+        ${level.drill ? drillButton(level) : ''}
       </div>`;
-    li.querySelector('.start').onclick = () => startRound(level);
+    li.querySelector('.start').onclick = () => startRound(level, false);
+    li.querySelector('.drill')?.addEventListener('click', () => startRound(level, true));
     list.appendChild(li);
   });
 }
@@ -87,7 +89,7 @@ let countdownTimer = 0;
 let feedbackTimer = 0;
 
 function renderGame() {
-  $('game-level').textContent = level.short ?? level.name;
+  $('game-level').textContent = `${level.short ?? level.name}${round.drill ? ' · drill' : ''}`;
   $('game-progress').textContent = `${round.solved}/${round.length}`;
   $('problem-text').textContent = round.problem.text;
   $('problem-join').textContent = round.problem.join;
@@ -159,9 +161,18 @@ function pause() {
   cancelAnimationFrame(rafId);
 }
 
-function startRound(lvl) {
+function drillButton(lvl) {
+  const n = lvl.drill.unique * lvl.drill.repeats;
+  const best = store.best[lvl.id]?.drill;
+  return `<button class="btn drill" aria-label="Drill, ${n} otázek">Drill ${n}</button>
+    <div class="stars small" aria-label="Drill nejlépe: ${best?.stars ?? 0} hvězdy">${starsHtml(best?.stars ?? 0)}</div>`;
+}
+
+let drillMode = false;
+function startRound(lvl, drill = drillMode && lvl === level) {
+  drillMode = drill;
   level = lvl;
-  round = new Round(level, GAME, store.length);
+  round = new Round(level, GAME, store.length, Math.random, drill ? { drill: level.drill } : {});
   setupKeypad();
   $('feedback').textContent = '';
   $('feedback').className = 'feedback';
@@ -212,9 +223,10 @@ function endRound() {
   const r = round.result();
   if (r.complete) {
     const bests = (store.best[level.id] ??= {});
-    const prev = bests[round.length];
+    const key = round.drill ? 'drill' : round.length;
+    const prev = bests[key];
     if (!prev || r.stars > prev.stars || (r.stars === prev.stars && r.usedSeconds < prev.usedSeconds)) {
-      bests[round.length] = { stars: r.stars, usedSeconds: r.usedSeconds };
+      bests[key] = { stars: r.stars, usedSeconds: r.usedSeconds };
       save();
     }
   }

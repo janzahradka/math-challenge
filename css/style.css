@@ -137,6 +137,8 @@ button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
 .level-side { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .level-side .stars { font-size: 1.4rem; }
 .level-side .btn { min-width: 0; padding: 8px 18px; font-size: 1.2rem; border-radius: 16px; }
+.level-side .btn.drill { margin-top: 4px; padding: 6px 12px; font-size: 1rem; background: linear-gradient(180deg, #ffe9a8, #c98a00 45%, #8a5a00); border-color: #4a3000; }
+.level-side .stars.small { font-size: 1rem; }
 .level-best { margin: 0; font-size: .9rem; font-weight: 700; }
 
 .btn {
