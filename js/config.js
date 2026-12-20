@@ -28,19 +28,32 @@ export const GAME = {
   feedbackSeconds: 1.2,
 };
 
-// Definice levelů. Generátor (js/generator.js) z nich skládá příklady.
+// Definice levelů v pořadí, v jakém se ukazují v menu.
+// Generátor (js/generator.js) z nich skládá příklady.
 //
-//   terms       počet čísel v příkladu (2 = „a ± b“, 3 = „a ± b ± c“)
-//   operators   z čeho se losují operace: '+', '-', '*', '/'
-//   operand     rozsah losovaných čísel {min, max} (celá čísla, i záporná)
-//   result      povolený rozsah výsledku {min, max}
+// Společné:
+//   id          trvalý klíč pro uložené výsledky — neměnit
+//   name        název v menu
+//   short       krátký název do záhlaví hry
 //   example     vzorový příklad do menu
+//   type        'arithmetic' (výchozí) | 'powers' | 'time' | 'runway' | 'feetMeters'
+//   keys        volitelné přejmenování kláves, např. { '.': ':' }
+//   secondsPerQuestion  volitelně jiná časová dotace než GAME.secondsPerQuestion
+//
+// arithmetic, jednoduchý zápis:
+//   terms       počet čísel v příkladu
+//   operators   z čeho se losují operace: '+', '-', '*', '/'
+//   operand     rozsah losovaných čísel {min, max}
+//   result      povolený rozsah výsledku {min, max}
+// arithmetic s variantami (losuje se jedna):
+//   variants    [{ ops: [[operace na 1. pozici], ...], operands: [{min,max}, ...], result? }]
+// Dělení se bere jen beze zbytku.
 export const LEVELS = [
   {
     id: 'level-1',
-    name: 'Level 1',
-    description: 'Sčítání a odčítání do 10',
-    example: '7 − 3',
+    name: 'Sčítání a odčítání do 10',
+    short: 'Do 10',
+    example: '7 − 3 = ?',
     terms: 2,
     operators: ['+', '-'],
     operand: { min: 0, max: 10 },
@@ -48,12 +61,87 @@ export const LEVELS = [
   },
   {
     id: 'level-2',
-    name: 'Level 2',
-    description: 'Sčítání a odčítání do 20',
-    example: '13 − 5',
+    name: 'Sčítání a odčítání do 20',
+    short: 'Do 20',
+    example: '13 − 5 = ?',
     terms: 2,
     operators: ['+', '-'],
     operand: { min: 0, max: 20 },
     result: { min: 0, max: 20 },
+  },
+  {
+    id: 'two-digit',
+    name: 'Dvouciferná čísla',
+    short: '2 cifry',
+    example: '27 + 54 = ?',
+    terms: 2,
+    operators: ['+', '-'],
+    operand: { min: 10, max: 99 },
+    result: { min: 0, max: 198 },
+  },
+  {
+    id: 'times-table',
+    name: 'Násobilka a dělení',
+    short: 'Násobilka',
+    example: '96 ÷ 4 = ?',
+    variants: [
+      { ops: [['*']], operands: [{ min: 2, max: 10 }, { min: 2, max: 10 }] },
+      { ops: [['/']], operands: [{ min: 4, max: 100 }, { min: 2, max: 9 }] },
+    ],
+    result: { min: 1, max: 100 },
+  },
+  {
+    id: 'two-ops',
+    name: 'Dvě operace',
+    short: '2 operace',
+    example: '48 ÷ 8 − 23 = ?',
+    variants: [
+      { ops: [['*'], ['+', '-']], operands: [{ min: 2, max: 12 }, { min: 2, max: 12 }, { min: 1, max: 50 }] },
+      { ops: [['/'], ['+', '-']], operands: [{ min: 4, max: 100 }, { min: 2, max: 9 }, { min: 1, max: 50 }] },
+      { ops: [['+', '-'], ['*']], operands: [{ min: 1, max: 50 }, { min: 2, max: 12 }, { min: 2, max: 12 }] },
+      { ops: [['+', '-'], ['/']], operands: [{ min: 1, max: 50 }, { min: 4, max: 100 }, { min: 2, max: 9 }] },
+    ],
+    result: { min: -150, max: 200 },
+  },
+  {
+    id: 'powers',
+    name: 'Mocniny a odmocniny',
+    short: 'x² a √',
+    example: '13², √361',
+    type: 'powers',
+    base: { min: 2, max: 31 }, // 31² = 961, tedy do 1000
+    kinds: ['square', 'root'],
+  },
+  {
+    id: 'flight-time',
+    name: 'Čas letu (h:mm)',
+    short: 'Čas',
+    example: '1:13 + 76 min = ?',
+    type: 'time',
+    keys: { '.': ':' },
+    start: { min: 0, max: 5 * 60 + 59 }, // v minutách
+    minutes: { min: 5, max: 119 },
+    operators: ['+', '-'],
+    result: { min: 0, max: 9 * 60 + 59 },
+    crossHourShare: 0.85, // jak často vynutit přechod přes celou hodinu
+  },
+  {
+    id: 'runway',
+    name: 'Protiběžná dráha',
+    short: 'Dráhy',
+    example: 'RWY 13 → ?',
+    type: 'runway',
+  },
+  {
+    id: 'feet-meters',
+    name: 'Stopy a metry',
+    short: 'ft ↔ m',
+    example: '2500 ft ≈ ? m',
+    type: 'feetMeters',
+    metersPerFoot: 0.3, // 1000 ft ≈ 300 m
+    feet: { min: 300, max: 10000, step: 100 },
+    meters: { min: 100, max: 3000, step: 50 },
+    toleranceFeet: 100, // 1000 m ≈ 3333 ft → projde 3233–3433
+    toleranceMeters: 30, // 2500 ft ≈ 750 m → projde 720–780
   },
 ];

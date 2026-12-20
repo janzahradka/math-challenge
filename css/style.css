@@ -60,6 +60,7 @@ button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
   border-radius: 0 0 1.2em 1.2em;
   box-shadow: 4px 5px 0 rgba(0, 0, 0, .75);
 }
+#game-level { font-size: clamp(1.1rem, 5.5vw, 2.2rem); white-space: nowrap; }
 .tab-wide { align-self: center; width: 70%; margin-bottom: 16px; }
 .quit {
   position: absolute;
@@ -101,12 +102,14 @@ button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
   border-color: #fff;
 }
 
-.level-list { list-style: none; margin: 0; padding: 0 12px 24px; display: grid; gap: 16px; }
+.level-list { list-style: none; margin: 0; padding: 0 12px 24px; display: grid; gap: 12px; }
 .level-card {
-  border-radius: 22px;
-  padding: 14px 18px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 18px;
+  padding: 10px 12px 10px 16px;
   color: #2a2a2a;
-  text-align: center;
   box-shadow: 0 3px 8px rgba(0, 0, 0, .25);
 }
 /* Barvy karet se liší i světlostí, ne jen odstínem. */
@@ -117,20 +120,24 @@ button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
 .level-card.c4 { background: linear-gradient(180deg, #1c6f9c, #0d4b6e); color: #fff; }
 .level-card.c5 { background: linear-gradient(180deg, #f4f4f4, #cfcfcf); }
 
-.level-head { display: flex; justify-content: center; align-items: center; gap: 10px; }
-.level-card h2 { margin: 0; font-size: 2rem; }
-.level-desc { margin: 4px 0; font-size: 1.15rem; }
+.level-card.c0 .star.off, .level-card.c2 .star.off, .level-card.c4 .star.off { color: rgba(255, 255, 255, .55); }
+.level-info { flex: 1; min-width: 0; }
+.level-card h2 { margin: 0 0 6px; font-size: 1.3rem; line-height: 1.2; }
 .level-example {
-  margin: 8px auto;
+  margin: 0;
   display: inline-block;
-  padding: 4px 18px;
+  padding: 3px 12px;
   border-radius: 10px;
   background: rgba(0, 0, 0, .55);
   color: #fff;
-  font-size: 1.6rem;
+  font-size: 1.3rem;
   font-weight: 800;
+  white-space: nowrap;
 }
-.level-best { margin: 2px 0 8px; font-size: 1rem; }
+.level-side { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.level-side .stars { font-size: 1.4rem; }
+.level-side .btn { min-width: 0; padding: 8px 18px; font-size: 1.2rem; border-radius: 16px; }
+.level-best { margin: 0; font-size: .9rem; font-weight: 700; }
 
 .btn {
   display: inline-block;
@@ -192,12 +199,13 @@ button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
 .problem {
   background: var(--band);
   text-align: center;
-  font-size: clamp(2.4rem, 11vw, 4.2rem);
+  font-size: clamp(2rem, 9.5vw, 4.2rem);
   font-weight: 800;
   padding: .3em .2em;
   white-space: nowrap;
 }
 .answer { color: #fff6a8; }
+.problem.long { font-size: clamp(1.7rem, 7.5vw, 3.6rem); }
 .shake { animation: shake .3s; }
 @keyframes shake {
   0%, 100% { transform: translateX(0); }

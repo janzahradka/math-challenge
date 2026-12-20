@@ -9,8 +9,11 @@ test('příklady všech levelů dodržují rozsahy', () => {
   for (const level of LEVELS) {
     for (let i = 0; i < 2000; i++) {
       const p = generateProblem(level);
-      assert.ok(p.value >= level.result.min && p.value <= level.result.max, `${level.id}: ${p.text} = ${p.value}`);
-      assert.equal(p.answer, String(p.value));
+      assert.ok(p.answers.length > 0, `${level.id}: ${p.text}`);
+      if (level.result && (level.type ?? 'arithmetic') === 'arithmetic') {
+        const v = Number(p.answers[0]);
+        assert.ok(Number.isInteger(v) && v >= level.result.min && v <= level.result.max, `${level.id}: ${p.text} = ${v}`);
+      }
     }
   }
 });
@@ -31,7 +34,7 @@ test('hvězdy podle průměru', () => {
 
 test('prefixové vyhodnocení a penalizace', () => {
   const r = new Round(LEVELS[0], GAME, 10);
-  r.problem = { text: 'x', value: 10, answer: '10' };
+  r.problem = { text: 'x', answers: ['10'] };
   assert.equal(r.press('1'), 'typing');
   assert.equal(r.press('5'), 'wrong');
   assert.equal(r.input, '');
@@ -46,7 +49,7 @@ test('celé kolo: hvězdy a vypršení času', () => {
   const r = new Round(LEVELS[0], GAME, 10);
   for (let i = 0; i < 10; i++) {
     r.tick(2500);
-    for (const ch of r.problem.answer) r.press(ch);
+    for (const ch of r.problem.answers[0]) r.press(ch);
   }
   const res = r.result();
   assert.ok(res.complete);
@@ -56,4 +59,61 @@ test('celé kolo: hvězdy a vypršení času', () => {
   const t = new Round(LEVELS[0], GAME, 10);
   assert.equal(t.tick(70001), true);
   assert.equal(t.result().stars, 0);
+});
+
+const byId = (id) => LEVELS.find((l) => l.id === id);
+const seq = (vals) => { let i = 0; return () => vals[i++ % vals.length]; };
+
+test('protiběžná dráha', () => {
+  const lvl = byId('runway');
+  const check = (rwy, opp) => {
+    const p = generateProblem(lvl, seq([(rwy - 1) / 36 + 1e-9]));
+    assert.equal(p.text, `RWY ${String(rwy).padStart(2, '0')}`);
+    assert.deepEqual(p.answers, [opp]);
+  };
+  check(18, '36');
+  check(36, '18');
+  check(13, '31');
+  check(22, '04');
+  check(1, '19');
+});
+
+test('čas letu h:mm', () => {
+  const lvl = byId('flight-time');
+  for (let i = 0; i < 2000; i++) {
+    const p = generateProblem(lvl);
+    assert.match(p.answers[0], /^\d:[0-5]\d$/, p.text);
+    const [h, m] = p.text.split(' ')[0].split(':').map(Number);
+    const min = Number(p.text.split(' ')[2]);
+    const total = p.text.includes('+') ? h * 60 + m + min : h * 60 + m - min;
+    const [ah, am] = p.answers[0].split(':').map(Number);
+    assert.equal(ah * 60 + am, total, p.text);
+  }
+});
+
+test('stopy a metry s tolerancí', () => {
+  const lvl = byId('feet-meters');
+  for (let i = 0; i < 2000; i++) {
+    const p = generateProblem(lvl);
+    const value = Number(p.text.split(' ')[0]);
+    if (p.text.endsWith('m') && value === 1000) {
+      assert.ok(p.answers.includes('3300') && p.answers.includes('3400'));
+      assert.ok(!p.answers.includes('3200'));
+    }
+    if (p.text.endsWith('ft') && value === 2500) {
+      assert.ok(p.answers.includes('750') && p.answers.includes('720') && !p.answers.includes('700'));
+    }
+    // Žádná přijatelná odpověď není začátkem jiné (jinak by se příklad uzavřel předčasně).
+    for (const a of p.answers) assert.ok(!p.answers.some((b) => b !== a && b.startsWith(a)), `${p.text}: ${a}`);
+  }
+});
+
+test('mocniny a dělení beze zbytku', () => {
+  for (let i = 0; i < 1000; i++) {
+    const p = generateProblem(byId('powers'));
+    const v = Number(p.answers[0]);
+    if (p.text.startsWith('√')) assert.equal(v * v, Number(p.text.slice(1)));
+    else assert.equal(v, Number(p.text.slice(0, -1)) ** 2);
+    assert.ok(Number(p.text.replace(/[√²]/g, '')) <= 1000);
+  }
 });

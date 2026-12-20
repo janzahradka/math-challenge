@@ -1,5 +1,5 @@
 // Offline cache. Při každé změně souborů zvýšit VERSION.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `math-challenge-${VERSION}`;
 const FILES = [
   './',

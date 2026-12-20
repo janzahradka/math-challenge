@@ -16,7 +16,7 @@ export class Round {
     this.game = game;
     this.length = length;
     this.rnd = rnd;
-    this.limitMs = length * game.secondsPerQuestion * 1000;
+    this.limitMs = length * (level.secondsPerQuestion ?? game.secondsPerQuestion) * 1000;
     this.penaltyMs = 0;
     this.elapsedMs = 0; // čistý čas hraní (bez pauz)
     this.mistakes = 0;
@@ -43,13 +43,14 @@ export class Round {
     return false;
   }
 
-  // Zpracuje stisk klávesy ('0'–'9', '-', '.').
+  // Zpracuje stisk klávesy ('0'–'9', '-', '.', ':').
+  // Stisk je v pořádku, dokud je vstup začátkem některé přijatelné odpovědi.
   // Vrací 'typing' | 'correct' | 'wrong' | 'finished' | 'timeout' | 'ignored'.
   press(key) {
     if (this.finished) return 'ignored';
     const next = this.input + key;
-    const answer = this.problem.answer;
-    if (!answer.startsWith(next)) {
+    const { answers } = this.problem;
+    if (!answers.some((a) => a.startsWith(next))) {
       this.input = '';
       this.mistakes += 1;
       this.penaltyMs += this.game.wrongPenaltySeconds * 1000;
@@ -60,7 +61,7 @@ export class Round {
       }
       return 'wrong';
     }
-    if (next !== answer) {
+    if (!answers.includes(next)) {
       this.input = next;
       return 'typing';
     }

@@ -53,20 +53,31 @@ function renderMenu() {
     const li = document.createElement('li');
     li.className = `level-card c${i % 6}`;
     li.innerHTML = `
-      <div class="level-head">
+      <div class="level-info">
         <h2>${level.name}</h2>
-        <div class="stars" aria-label="Nejlepší: ${best?.stars ?? 0} hvězdy">${starsHtml(best?.stars ?? 0)}</div>
+        <p class="level-example">${level.example}</p>
       </div>
-      <p class="level-desc">${level.description}</p>
-      <p class="level-example">${level.example} = ?</p>
-      ${best ? `<p class="level-best">Nejlepší čas: ${fmtSec(best.usedSeconds)} s</p>` : ''}
-      <button class="btn start">Start</button>`;
+      <div class="level-side">
+        <div class="stars" aria-label="Nejlepší: ${best?.stars ?? 0} hvězdy">${starsHtml(best?.stars ?? 0)}</div>
+        <button class="btn start">Start</button>
+        ${best ? `<p class="level-best">${fmtSec(best.usedSeconds)} s</p>` : ''}
+      </div>`;
     li.querySelector('.start').onclick = () => startRound(level);
     list.appendChild(li);
   });
 }
 
 // ---------- hra ----------
+// Klávesy se dají pro level přejmenovat (např. „.“ → „:“ u času).
+function setupKeypad() {
+  const keys = level.keys ?? {};
+  document.querySelectorAll('#keypad button[data-base]').forEach((b) => {
+    const k = keys[b.dataset.base] ?? b.dataset.base;
+    b.dataset.key = k;
+    b.textContent = k === '-' ? '−' : k;
+  });
+}
+
 let round = null;
 let level = null;
 let lastFrame = 0;
@@ -76,10 +87,15 @@ let countdownTimer = 0;
 let feedbackTimer = 0;
 
 function renderGame() {
-  $('game-level').textContent = level.name;
+  $('game-level').textContent = level.short ?? level.name;
   $('game-progress').textContent = `${round.solved}/${round.length}`;
   $('problem-text').textContent = round.problem.text;
+  $('problem-join').textContent = round.problem.join;
   $('answer-text').textContent = round.input.replace('-', '−');
+  $('answer-unit').textContent = round.problem.unit ? ` ${round.problem.unit}` : '';
+  // Dlouhé zadání (čas, převody) zmenšit, ať se vejde i s odpovědí.
+  const len = round.problem.text.length + (round.problem.unit?.length ?? 0) + 6;
+  document.querySelector('.problem').classList.toggle('long', len > 15);
   renderTime();
 }
 
@@ -92,11 +108,11 @@ function renderTime() {
   $('penalty').textContent = round.mistakes ? `chyby: ${round.mistakes} (−${pen} s)` : '';
 }
 
-function setFeedback(kind) {
+function setFeedback(kind, note = '') {
   const fb = $('feedback');
   clearTimeout(feedbackTimer);
   fb.className = `feedback ${kind}`;
-  fb.textContent = kind === 'correct' ? '✓ Správně!' : '✗ Špatně, zkus to znovu';
+  fb.textContent = kind === 'correct' ? `✓ Správně!${note ? ` (${note})` : ''}` : '✗ Špatně, zkus to znovu';
   feedbackTimer = setTimeout(() => { fb.className = 'feedback'; fb.textContent = ''; }, GAME.feedbackSeconds * 1000);
   if (kind === 'wrong') {
     const p = document.querySelector('.problem');
@@ -133,6 +149,7 @@ function pause() {
 function startRound(lvl) {
   level = lvl;
   round = new Round(level, GAME, store.length);
+  setupKeypad();
   $('feedback').textContent = '';
   $('feedback').className = 'feedback';
   renderGame();
@@ -163,9 +180,10 @@ function runCountdown() {
 
 function handleKey(key) {
   if (!round || !running) return;
+  const prev = round.problem;
   const outcome = round.press(key);
   if (outcome === 'wrong') setFeedback('wrong');
-  if (outcome === 'correct') setFeedback('correct');
+  if (outcome === 'correct' || outcome === 'finished') setFeedback('correct', prev.note);
   if (outcome === 'finished' || outcome === 'timeout') {
     renderGame();
     endRound();
@@ -225,9 +243,10 @@ $('keypad').addEventListener('pointerdown', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
+  const keys = level?.keys ?? {};
   if (/^[0-9]$/.test(e.key)) handleKey(e.key);
   else if (e.key === '-' || e.key === 'Subtract') handleKey('-');
-  else if (e.key === '.' || e.key === ',') handleKey('.');
+  else if (e.key === '.' || e.key === ',' || e.key === ':') handleKey(keys['.'] ?? '.');
   else if (e.key === 'Escape' && round) quit();
 });
 
