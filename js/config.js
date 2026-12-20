@@ -17,11 +17,13 @@ export const GAME = {
   // „19“ místo „09“) se tak počítají jako jedna chyba.
   wrongDeadbandSeconds: 0.6,
 
-  // Tlačítko „Nevím“: správná odpověď se ukáže na revealSeconds (čas kola
-  // mezitím stojí, „Dál“ to zkrátí), příklad se počítá jako hotový
-  // a strhne se skipPenaltySeconds.
+  // Tlačítko „Nevím“: správná odpověď se ukáže na revealSeconds („Dál“ to
+  // zkrátí), příklad se pak počítá jako hotový. Časomíra mezitím běží dál
+  // (revealPausesClock: false), takže cenou je čas strávený nad odpovědí;
+  // skipPenaltySeconds je případná penalizace navíc.
   revealSeconds: 10,
-  skipPenaltySeconds: 7,
+  revealPausesClock: false,
+  skipPenaltySeconds: 0,
 
   // Odpočet před startem kola (3, 2, 1).
   countdownSeconds: 3,

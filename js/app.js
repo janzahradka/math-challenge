@@ -109,7 +109,7 @@ function renderTime() {
   const parts = [];
   if (round.mistakes) parts.push(`chyby: ${round.mistakes}`);
   if (round.skipped) parts.push(`nevím: ${round.skipped}`);
-  $('penalty').textContent = parts.length ? `${parts.join(', ')} (−${round.penaltyMs / 1000} s)` : '';
+  $('penalty').textContent = parts.length ? `${parts.join(', ')}${round.penaltyMs ? ` (−${round.penaltyMs / 1000} s)` : ''}` : '';
 }
 
 // Během mrtvého pásma po chybě je klávesnice ztlumená.
@@ -227,7 +227,7 @@ function startReveal() {
   if (!round || !running) return;
   const answer = round.skip();
   if (answer === null) return;
-  pause();
+  if (GAME.revealPausesClock) pause();
   clearTimeout(feedbackTimer);
   renderGame();
   const shown = answer.replace('-', '−');
@@ -263,11 +263,12 @@ function finishReveal() {
   const outcome = round.advance();
   renderGame();
   if (outcome === 'finished' || outcome === 'timeout') { endRound(); return; }
-  resume();
+  resume(); // po pauze (revealPausesClock nebo návrat do aplikace)
 }
 
 function endRound() {
   pause();
+  stopRevealUi();
   const r = round.result();
   if (r.complete) {
     const bests = (store.best[level.id] ??= {});
@@ -283,7 +284,7 @@ function endRound() {
   $('result-stars').setAttribute('aria-label', `${r.stars} hvězdy`);
   $('r-solved').textContent = `${r.solved}/${r.length}`;
   $('r-mistakes').textContent = r.mistakes ? `${r.mistakes} (−${r.mistakes * GAME.wrongPenaltySeconds} s)` : '0';
-  $('r-skipped').textContent = r.skipped ? `${r.skipped} (−${r.skipped * GAME.skipPenaltySeconds} s)` : '0';
+  $('r-skipped').textContent = r.skipped && GAME.skipPenaltySeconds ? `${r.skipped} (−${r.skipped * GAME.skipPenaltySeconds} s)` : String(r.skipped);
   $('r-time').textContent = `${fmtSec(r.usedSeconds)} s`;
   $('r-avg').textContent = r.solved ? `${fmtSec(r.avgSeconds)} s` : '–';
   $('result-hint').textContent = r.complete ? hintFor(r.stars) : 'Zkus to znovu, příště to stihneš!';

@@ -40,9 +40,10 @@ Lokální náhled: `python -m http.server 8765` v kořeni repa.
   mezitím ztlumená. Rychle dopsaný zbytek špatného čísla („-11“ místo
   „11“) = jedna chyba. Vyžádal uživatel 2026-12-20, v předloze to vadilo.
 - Tlačítko „Nevím“ (pod klávesnicí): ukáže správnou odpověď na
-  `revealSeconds` (10 s, „Dál“ zkrátí), čas kola mezitím stojí, příklad
-  se počítá jako hotový a strhne se `skipPenaltySeconds` (7 s). U převodu
-  stop se ukáže přesná hodnota podle poměru (`reveal`).
+  `revealSeconds` (10 s, „Dál“ zkrátí), příklad se pak počítá jako hotový.
+  Časomíra **běží dál** — cenou je čas nad odpovědí (rozhodl uživatel),
+  penalizace navíc `skipPenaltySeconds` = 0. Vyprší-li čas během
+  zobrazení, kolo končí. U převodu stop se ukáže přesná hodnota (`reveal`).
 - Všechna čísla jsou parametry v `js/config.js`, budou se dolaďovat.
 
 ## Levely (pojmenované podle obsahu, v tomhle pořadí)
