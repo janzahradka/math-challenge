@@ -20,7 +20,8 @@ Komunikace s uživatelem česky. Obecné postupy: `C:\Projects\playbook`.
 | `tests/` | `npm test` (Node, bez závislostí) |
 | `screenshots/` | předloha (screenshoty + video), **jen lokálně, v `.gitignore`** — Pages jsou veřejné |
 
-Bez build kroku: čisté ES moduly, nasazení = GitHub Pages z větve `main`.
+Bez build kroku: čisté ES moduly. Repo je veřejné (kvůli Pages na free tarifu),
+nasazení = GitHub Pages z větve `main`: https://janzahradka.github.io/math-challenge/
 Lokální náhled: `python -m http.server 8765` v kořeni repa.
 
 ## Pravidla hry (rozhodnutí z 2026-12-20)
