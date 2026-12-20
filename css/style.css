@@ -1,0 +1,266 @@
+:root {
+  --bg-top: #2f86ad;
+  --bg-bottom: #93d3ee;
+  --band: #0b5c7e;
+  --key-top: #0aa6dc;
+  --key-bottom: #005f92;
+  --tab-top: #ffe600;
+  --tab-bottom: #e8a000;
+  --tab-text: #0b5c7e;
+  --ok: #b6ff9e;
+  --bad: #ffd0d0;
+  --bad-bg: #9b1c1c;
+  --ok-bg: #1d6b2a;
+  --star: #ffd21f;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: var(--font);
+  color: #fff;
+  background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom)) fixed;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
+
+.screen {
+  display: none;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  max-width: 720px;
+  margin: 0 auto;
+  position: relative;
+}
+.screen.active { display: flex; flex-direction: column; }
+
+/* ---------- žluté záložky ---------- */
+.tabs {
+  display: flex;
+  gap: 4%;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0 12px 0 60px;
+  position: relative;
+}
+.tab {
+  flex: 0 1 40%;
+  text-align: center;
+  font-weight: 800;
+  font-size: clamp(1.4rem, 6vw, 2.4rem);
+  color: var(--tab-text);
+  padding: .35em .5em .45em;
+  background: linear-gradient(180deg, var(--tab-top), var(--tab-bottom));
+  border-radius: 0 0 1.2em 1.2em;
+  box-shadow: 4px 5px 0 rgba(0, 0, 0, .75);
+}
+.tab-wide { align-self: center; width: 70%; margin-bottom: 16px; }
+.quit {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .25);
+  color: #fff;
+  font-size: 1.3rem;
+}
+
+/* ---------- menu ---------- */
+.length-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 12px 12px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.length-options { display: flex; gap: 6px; }
+.length-options button {
+  min-width: 58px;
+  padding: 10px 12px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  border-radius: 12px;
+  border: 3px solid rgba(255, 255, 255, .7);
+  background: rgba(0, 0, 0, .15);
+  color: #fff;
+}
+.length-options button.selected {
+  background: linear-gradient(180deg, var(--tab-top), var(--tab-bottom));
+  color: var(--tab-text);
+  border-color: #fff;
+}
+
+.level-list { list-style: none; margin: 0; padding: 0 12px 24px; display: grid; gap: 16px; }
+.level-card {
+  border-radius: 22px;
+  padding: 14px 18px 18px;
+  color: #2a2a2a;
+  text-align: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .25);
+}
+/* Barvy karet se liší i světlostí, ne jen odstínem. */
+.level-card.c0 { background: linear-gradient(180deg, #ff5a5a, #d01010); color: #fff; }
+.level-card.c1 { background: linear-gradient(180deg, #ffd27a, #ff9a1a); }
+.level-card.c2 { background: linear-gradient(180deg, #7aa800, #4f7400); color: #fff; }
+.level-card.c3 { background: linear-gradient(180deg, #e0c4f5, #b98ce0); }
+.level-card.c4 { background: linear-gradient(180deg, #1c6f9c, #0d4b6e); color: #fff; }
+.level-card.c5 { background: linear-gradient(180deg, #f4f4f4, #cfcfcf); }
+
+.level-head { display: flex; justify-content: center; align-items: center; gap: 10px; }
+.level-card h2 { margin: 0; font-size: 2rem; }
+.level-desc { margin: 4px 0; font-size: 1.15rem; }
+.level-example {
+  margin: 8px auto;
+  display: inline-block;
+  padding: 4px 18px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, .55);
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+.level-best { margin: 2px 0 8px; font-size: 1rem; }
+
+.btn {
+  display: inline-block;
+  min-width: 55%;
+  padding: 14px 24px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff;
+  border: 2px solid #063a55;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #8ff0f5, #2a8fa8 45%, #0a5a7a);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+}
+.btn-secondary { background: linear-gradient(180deg, #c9d6dd, #6f8794 45%, #4a5f6a); }
+
+.stars { font-size: 1.8rem; letter-spacing: 2px; line-height: 1; }
+.star.on { color: var(--star); text-shadow: 0 0 2px #7a5a00, 0 1px 2px rgba(0, 0, 0, .6); }
+.star.off { color: rgba(0, 0, 0, .35); }
+.stars.big { font-size: 4rem; text-align: center; margin: 8px 0 16px; }
+
+/* ---------- hra ---------- */
+.status { padding: 10px 16px 6px; min-height: 92px; }
+.timebar {
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, .25);
+  overflow: hidden;
+}
+.timebar-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(180deg, #fff6a8, #ffd21f);
+}
+/* Málo času: tmavší a pruhovaný, ať je to poznat i bez barvy. */
+.timebar-fill.low {
+  background: repeating-linear-gradient(45deg, #ffffff 0 8px, #ff8a3d 8px 16px);
+}
+.time-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.penalty { color: #ffe2e2; font-size: 1.1rem; align-self: center; }
+.feedback {
+  text-align: center;
+  font-size: 1.6rem;
+  font-weight: 800;
+  min-height: 2.1rem;
+  margin-top: 4px;
+  border-radius: 10px;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.feedback.correct { opacity: 1; color: var(--ok); }
+.feedback.wrong { opacity: 1; color: #fff; background: var(--bad-bg); }
+
+.problem {
+  background: var(--band);
+  text-align: center;
+  font-size: clamp(2.4rem, 11vw, 4.2rem);
+  font-weight: 800;
+  padding: .3em .2em;
+  white-space: nowrap;
+}
+.answer { color: #fff6a8; }
+.shake { animation: shake .3s; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-10px); }
+  75% { transform: translateX(10px); }
+}
+
+.keypad {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: minmax(64px, 1fr);
+  gap: 10px;
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+  max-height: 66dvh;
+}
+.keypad button {
+  border: 1px solid #023a5a;
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--key-top), var(--key-bottom));
+  color: #fff;
+  font-size: clamp(2.2rem, 10vw, 3.6rem);
+  font-weight: 800;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+.keypad button.pressed { filter: brightness(1.35); transform: translateY(1px); }
+
+.countdown {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 30, 45, .65);
+  font-size: 9rem;
+  font-weight: 900;
+  z-index: 5;
+}
+.countdown.active { display: flex; }
+
+/* ---------- výsledek ---------- */
+.result-card {
+  margin: 0 16px;
+  padding: 16px 20px 24px;
+  border-radius: 22px;
+  background: rgba(0, 0, 0, .25);
+  text-align: center;
+}
+.result-stats {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  gap: 8px 20px;
+  font-size: 1.3rem;
+  margin: 0 0 12px;
+  text-align: left;
+}
+.result-stats dt { opacity: .85; }
+.result-stats dd { margin: 0; font-weight: 800; }
+.result-hint { font-size: 1.15rem; min-height: 1.5em; }
+.result-actions { display: grid; gap: 12px; justify-items: center; }
+
+/* Tablet na šířku: klávesnice vedle sebe nemá smysl, jen ji zúžit. */
+@media (min-aspect-ratio: 4/3) and (min-width: 700px) {
+  .keypad { max-width: 560px; margin: 0 auto; width: 100%; }
+}

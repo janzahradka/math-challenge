@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b5c7e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Math Challenge</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <!-- Výběr levelu -->
+  <section id="menu" class="screen active">
+    <header class="tab tab-wide">Vyber level</header>
+    <div class="length-picker" role="radiogroup" aria-label="Počet příkladů v kole">
+      <span class="length-label">Příkladů v kole:</span>
+      <div id="length-options" class="length-options"></div>
+    </div>
+    <ul id="level-list" class="level-list"></ul>
+  </section>
+
+  <!-- Hra -->
+  <section id="game" class="screen">
+    <div class="tabs">
+      <button id="quit" class="quit" aria-label="Zpět do menu">✕</button>
+      <div id="game-level" class="tab">Level 1</div>
+      <div id="game-progress" class="tab">0/10</div>
+    </div>
+    <div class="status">
+      <div class="timebar" aria-hidden="true"><div id="timebar-fill" class="timebar-fill"></div></div>
+      <div class="time-row">
+        <span>Čas: <strong id="time-left">70,0</strong> s</span>
+        <span id="penalty" class="penalty"></span>
+      </div>
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+    </div>
+    <div class="problem"><span id="problem-text"></span> = <span id="answer-text" class="answer"></span></div>
+    <div id="keypad" class="keypad">
+      <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+      <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+      <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+      <button data-key="-">−</button><button data-key="0">0</button><button data-key=".">.</button>
+    </div>
+    <div id="countdown" class="countdown"><span id="countdown-num">3</span></div>
+  </section>
+
+  <!-- Výsledek kola -->
+  <section id="result" class="screen">
+    <header id="result-title" class="tab tab-wide">Hotovo!</header>
+    <div class="result-card">
+      <div id="result-stars" class="stars big" aria-label=""></div>
+      <dl class="result-stats">
+        <dt>Vyřešeno</dt><dd id="r-solved"></dd>
+        <dt>Chyby</dt><dd id="r-mistakes"></dd>
+        <dt>Celkový čas</dt><dd id="r-time"></dd>
+        <dt>Průměr na příklad</dt><dd id="r-avg"></dd>
+      </dl>
+      <p id="result-hint" class="result-hint"></p>
+      <div class="result-actions">
+        <button id="again" class="btn">Hrát znovu</button>
+        <button id="to-menu" class="btn btn-secondary">Menu</button>
+      </div>
+    </div>
+  </section>
+</body>
+</html>
