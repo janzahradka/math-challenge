@@ -62,10 +62,11 @@ Lokální náhled: `python -m http.server 8765` v kořeni repa.
    (A B C D | B D C A | C A D B). Cíl: namemorovat dvojice. Nejlepší
    výsledek drillu se ukládá pod klíčem `drill`. Zapnutý i u násobilky
    a mocnin; jde přidat ke kterémukoli levelu.
-9. Stopy a metry podle poměru 1000 ft ≈ 300 m s **pevnou** tolerancí
-   ±100 ft / ±30 m (ne procentem — u velkých čísel by povolovalo velkou
-   chybu). 1000 m ≈ 3333 ft → projde 3300 i 3400. Po odpovědi ukáže
-   přesnou hodnotu podle poměru.
+9. Stopy a metry: dvojice po 500 ft (500 ft = 150 m … 10 000 ft = 3000 m),
+   ptá se oběma směry, uznává přesně hodnotu podle poměru 1000 ft ≈ 300 m
+   (tolerance 0; rozhodl uživatel 2026-12-21 místo dřívějších ±100 ft).
+   Poměr 0,3 se od skutečnosti liší všude o 1,6 % — cílem je rychlý odhad.
+   Přehled: `docs/stopy-a-metry.md` (generuje `tools/feet_meters_table.mjs`).
 
 Příklad může mít víc přijatelných odpovědí (`answers`); stisk je správně,
 dokud je vstup začátkem některé z nich. Žádná odpověď nesmí být začátkem

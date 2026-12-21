@@ -96,12 +96,13 @@ test('stopy a metry s tolerancí', () => {
   for (let i = 0; i < 2000; i++) {
     const p = generateProblem(lvl);
     const value = Number(p.text.split(' ')[0]);
-    if (p.text.endsWith('m') && value === 1000) {
-      assert.ok(p.answers.includes('3300') && p.answers.includes('3400'));
-      assert.ok(!p.answers.includes('3200'));
-    }
-    if (p.text.endsWith('ft') && value === 2500) {
-      assert.ok(p.answers.includes('750') && p.answers.includes('720') && !p.answers.includes('700'));
+    // Dvojice po 500 ft: odpověď je přesná hodnota podle poměru 0,3.
+    if (p.text.endsWith('ft')) {
+      assert.equal(value % 500, 0);
+      assert.deepEqual(p.answers, [String(value * 3 / 10)]);
+    } else {
+      assert.equal(value % 150, 0);
+      assert.deepEqual(p.answers, [String(value * 10 / 3)]);
     }
     // Žádná přijatelná odpověď není začátkem jiné (jinak by se příklad uzavřel předčasně).
     for (const a of p.answers) assert.ok(!p.answers.some((b) => b !== a && b.startsWith(a)), `${p.text}: ${a}`);

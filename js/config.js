@@ -158,9 +158,11 @@ export const LEVELS = [
     example: '2500 ft ≈ ? m',
     type: 'feetMeters',
     metersPerFoot: 0.3, // 1000 ft ≈ 300 m
-    feet: { min: 300, max: 10000, step: 100 },
-    meters: { min: 100, max: 3000, step: 50 },
-    toleranceFeet: 100, // 1000 m ≈ 3333 ft → projde 3233–3433
-    toleranceMeters: 30, // 2500 ft ≈ 750 m → projde 720–780
+    // Dvojice po 500 ft (2026-12-21, rozhodl uživatel): 500 ft = 150 m,
+    // 1000 ft = 300 m … 10 000 ft = 3000 m. Odpověď je přesně podle poměru.
+    feet: { min: 500, max: 10000, step: 500 },
+    meters: { min: 150, max: 3000, step: 150 },
+    toleranceFeet: 0,
+    toleranceMeters: 0,
   },
 ];

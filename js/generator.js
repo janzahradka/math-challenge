@@ -117,7 +117,8 @@ function feetMeters(level, rnd) {
   const src = toMeters ? level.feet : level.meters;
   const steps = Math.floor((src.max - src.min) / src.step);
   const value = src.min + randInt(0, steps, rnd) * src.step;
-  const exact = toMeters ? value * level.metersPerFoot : value / level.metersPerFoot;
+  // Zaokrouhlit plovoucí chybu (150 / 0,3 = 500,0000000001).
+  const exact = Math.round((toMeters ? value * level.metersPerFoot : value / level.metersPerFoot) * 1e6) / 1e6;
   const tol = toMeters ? level.toleranceMeters : level.toleranceFeet;
   const answers = [];
   for (let a = Math.max(1, Math.ceil(exact - tol)); a <= Math.floor(exact + tol); a++) answers.push(String(a));
