@@ -53,14 +53,12 @@ function renderMenu() {
     const li = document.createElement('li');
     li.className = `level-card c${i % 6}`;
     li.innerHTML = `
-      <div class="level-info">
+      <div class="level-top">
         <h2>${level.name}</h2>
-        <p class="level-example">${level.example}</p>
+        <span class="level-example">${level.example}</span>
       </div>
-      <div class="level-side">
-        <div class="stars" aria-label="Nejlepší: ${best?.stars ?? 0} hvězdy">${starsHtml(best?.stars ?? 0)}</div>
-        <button class="btn start">Start</button>
-        ${best ? `<p class="level-best">${fmtSec(best.usedSeconds)} s</p>` : ''}
+      <div class="level-buttons">
+        ${modeButton('start', 'Start', best)}
         ${level.drill ? drillButton(level) : ''}
       </div>`;
     li.querySelector('.start').onclick = () => startRound(level, false);
@@ -163,11 +161,16 @@ function pause() {
   cancelAnimationFrame(rafId);
 }
 
+// Tlačítko režimu s nejlepším výsledkem na druhém řádku (vždy stejně vysoké).
+function modeButton(cls, label, best, aria = label) {
+  const stats = `<span class="mode-stars">${starsHtml(best?.stars ?? 0)}</span><span class="best-time">${best ? `${fmtSec(best.usedSeconds)} s` : ''}</span>`;
+  return `<button class="mode ${cls}" aria-label="${aria}, nejlépe ${best?.stars ?? 0} hvězdy">
+    <span class="mode-label">${label}</span><span class="mode-stats">${stats}</span></button>`;
+}
+
 function drillButton(lvl) {
   const n = lvl.drill.unique * lvl.drill.repeats;
-  const best = store.best[lvl.id]?.drill;
-  return `<button class="btn drill" aria-label="Drill, ${n} otázek">Drill ${n}</button>
-    <div class="stars small" aria-label="Drill nejlépe: ${best?.stars ?? 0} hvězdy">${starsHtml(best?.stars ?? 0)}</div>`;
+  return modeButton('drill', `Drill ${n}`, store.best[lvl.id]?.drill, `Drill, ${n} otázek`);
 }
 
 let drillMode = false;
