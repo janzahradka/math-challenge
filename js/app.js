@@ -347,6 +347,22 @@ document.addEventListener('visibilitychange', () => {
 
 renderMenu();
 
+// Aktualizace: při návratu do aplikace se zeptat na novou verzi;
+// jakmile ji service worker převezme, stránku jednou obnovit (ne uprostřed kola).
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  const hadController = !!navigator.serviceWorker.controller;
+  let pendingReload = false;
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) reg.update().catch(() => {});
+    });
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return;
+    if (round && !round.finished) pendingReload = true;
+    else location.reload();
+  });
+  document.addEventListener('click', () => {
+    if (pendingReload && (!round || round.finished)) location.reload();
+  });
 }

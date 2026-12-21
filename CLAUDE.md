@@ -15,7 +15,7 @@ Komunikace s uživatelem česky. Obecné postupy: `C:\Projects\playbook`.
 | `js/generator.js` | skládání příkladů podle definice levelu |
 | `js/game.js` | herní logika bez DOM (kolo, vyhodnocení stisků, čas, hvězdy) |
 | `js/app.js` | UI, časovač, ukládání nejlepších výsledků do `localStorage` |
-| `sw.js` | offline cache — **při změně souborů zvýšit `VERSION`** |
+| `sw.js` | offline cache — **při změně souborů zvýšit `VERSION`**; síť napřed s `cache: 'no-cache'` (Pages posílá `max-age=600`, bez toho se nová verze projevila až po 10 min) |
 | `tools/make_icons.py` | generuje ikony do `icons/` |
 | `tests/` | `npm test` (Node, bez závislostí) |
 | `screenshots/` | předloha (screenshoty + video), **jen lokálně, v `.gitignore`** — Pages jsou veřejné |

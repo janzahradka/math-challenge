@@ -1,5 +1,5 @@
 // Offline cache. Při každé změně souborů zvýšit VERSION.
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = `math-challenge-${VERSION}`;
 const FILES = [
   './',
@@ -27,10 +27,16 @@ self.addEventListener('activate', (e) => {
 });
 
 // Síť napřed (ať se nová verze projeví hned), cache jako záloha offline.
+// GitHub Pages posílá Cache-Control: max-age=600, proto `no-cache`:
+// prohlížeč se vždy zeptá serveru (levně přes ETag → 304), jinak by
+// nová verze naběhla až po 10 minutách.
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
+  const fresh = e.request.mode === 'navigate'
+    ? new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })
+    : new Request(e.request, { cache: 'no-cache' });
   e.respondWith(
-    fetch(e.request)
+    fetch(fresh)
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy));
