@@ -303,3 +303,38 @@ button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
 @media (min-aspect-ratio: 4/3) and (min-width: 700px) {
   .keypad { max-width: 560px; margin: 0 auto; width: 100%; }
 }
+
+/* Nabídka instalace */
+.install-tip {
+  position: fixed;
+  left: 12px; right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 10px 10px 12px;
+  border-radius: 14px;
+  background: #fff;
+  color: #123;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .3);
+  transform: translateY(140%);
+  transition: transform .25s ease;
+}
+.install-tip[hidden] { display: none; }
+.install-tip.shown { transform: none; }
+.install-tip.iphone::after { /* šipka u iPhonu míří dolů na lištu Safari */
+  content: ''; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px;
+  background: #fff; transform: translateX(-50%) rotate(45deg); border-radius: 2px;
+}
+.install-icon img { width: 40px; height: 40px; border-radius: 10px; display: block; }
+.install-text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: .8rem; line-height: 1.3; }
+.install-text strong { font-size: .95rem; color: var(--band); }
+.ios-share { display: inline-block; padding: 0 4px; border: 1.5px solid currentColor; border-radius: 4px; font-size: .7rem; }
+.install-go {
+  flex: none; padding: 8px 12px; border: 0; border-radius: 10px;
+  background: #0a86b4; color: #fff; font: inherit; font-weight: 700; font-size: .9rem;
+}
+.install-close {
+  flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%;
+  background: #e6eef2; color: #345; font-size: .9rem;
+}
+#menu:has(.install-tip:not([hidden])) .level-list { padding-bottom: 110px; }

@@ -76,6 +76,10 @@ historicky `level-1`, `level-2`).
 
 ## Konvence a pasti
 
+- Nabídka instalace (`#install-tip`, konec `app.js`): Android/Chrome přes
+  `beforeinstallprompt`, iPhone/iPad jen návod Sdílet → Přidat na plochu.
+  Křížek ji schová na 14 dní, v nainstalované aplikaci se neukazuje.
+
 - Barvy: uživatel má poruchu barvocitu — stavy vždy i textem/tvarem
   (✓/✗, pruhovaný časový pruh), sousední barvy lišit světlostí.
 - Mínus se zobrazuje jako `−` (U+2212), na vstupu se ťuká `-`.

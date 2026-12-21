@@ -366,3 +366,44 @@ if ('serviceWorker' in navigator) {
     if (pendingReload && (!round || round.finished)) location.reload();
   });
 }
+
+// Nabídka instalace (tooltip dole na menu). Android/Chrome: systémový dialog
+// přes beforeinstallprompt. iPhone/iPad: Safari nic takového nemá, ukáže návod.
+// Zavření křížkem ji schová na SNOOZE_DAYS dní.
+(() => {
+  const SNOOZE_KEY = 'math-challenge-install-snooze';
+  const SNOOZE_DAYS = 14;
+  const tip = $('install-tip');
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const snoozed = Number(localStorage.getItem(SNOOZE_KEY) || 0) > Date.now();
+  if (standalone || snoozed) return;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let deferred = null;
+  const show = () => { tip.hidden = false; void tip.offsetWidth; tip.classList.add('shown'); };
+  const hide = () => { tip.classList.remove('shown'); setTimeout(() => { tip.hidden = true; }, 250); };
+  $('install-close').addEventListener('click', () => {
+    localStorage.setItem(SNOOZE_KEY, String(Date.now() + SNOOZE_DAYS * 864e5));
+    hide();
+  });
+  if (ios) {
+    $('install-hint').innerHTML = 'V Safari ťukni na <b>Sdílet</b> <span class="ios-share" aria-hidden="true">⬆︎</span> a pak <b>Přidat na plochu</b>.';
+    $('install-go').hidden = true;
+    if (/iphone|ipod/i.test(navigator.userAgent)) tip.classList.add('iphone');
+    setTimeout(show, 1500);
+    return;
+  }
+  addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferred = e;
+    show();
+  });
+  $('install-go').addEventListener('click', async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    await deferred.userChoice.catch(() => {});
+    deferred = null;
+    hide();
+  });
+  addEventListener('appinstalled', hide);
+})();
