@@ -156,6 +156,7 @@ export const LEVELS = [
     name: 'Stopy a metry',
     short: 'ft ↔ m',
     example: '2500 ft ≈ ? m',
+    drill: { unique: 4, repeats: 6 },
     type: 'feetMeters',
     metersPerFoot: 0.3, // 1000 ft ≈ 300 m
     // Dvojice po 500 ft (2026-12-21, rozhodl uživatel): 500 ft = 150 m,

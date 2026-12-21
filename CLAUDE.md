@@ -60,8 +60,8 @@ Lokální náhled: `python -m http.server 8765` v kořeni repa.
    — navíc **Drill** (`drill: {unique: 4, repeats: 6}`): 24 otázek ze 4 drah,
    každá 6× (2026-12-20 zvýšeno ze 3), jako promíchané bloky bez opakování hned po sobě
    (A B C D | B D C A | C A D B). Cíl: namemorovat dvojice. Nejlepší
-   výsledek drillu se ukládá pod klíčem `drill`. Zapnutý i u násobilky
-   a mocnin; jde přidat ke kterémukoli levelu.
+   výsledek drillu se ukládá pod klíčem `drill`. Zapnutý i u násobilky,
+   mocnin a stop/metrů; jde přidat ke kterémukoli levelu.
 9. Stopy a metry: dvojice po 500 ft (500 ft = 150 m … 10 000 ft = 3000 m),
    ptá se oběma směry, uznává přesně hodnotu podle poměru 1000 ft ≈ 300 m
    (tolerance 0; rozhodl uživatel 2026-12-21 místo dřívějších ±100 ft).

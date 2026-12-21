@@ -154,7 +154,7 @@ test('drill: každý příklad 3×, nikdy dvakrát po sobě', () => {
 });
 
 test('drill u násobilky a mocnin: 4 různé příklady', () => {
-  for (const id of ['times-table', 'powers']) {
+  for (const id of ['times-table', 'powers', 'feet-meters']) {
     const lvl = LEVELS.find((l) => l.id === id);
     for (let k = 0; k < 200; k++) {
       const r = new Round(lvl, GAME, 10, Math.random, { drill: lvl.drill });
