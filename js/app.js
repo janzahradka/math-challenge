@@ -33,6 +33,7 @@ function show(screenId) {
 function renderLengths() {
   const box = $('length-options');
   box.innerHTML = '';
+  box.closest('.length-picker').hidden = GAME.roundLengths.length < 2;
   for (const len of GAME.roundLengths) {
     const b = document.createElement('button');
     b.textContent = len;

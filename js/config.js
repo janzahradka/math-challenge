@@ -3,7 +3,8 @@
 
 export const GAME = {
   // Volby délky kola (počet příkladů) a výchozí volba.
-  roundLengths: [10, 15, 20],
+  // Jedna délka = výběr se v menu neukáže (2026-12-21: stačí 10).
+  roundLengths: [10],
   defaultRoundLength: 10,
 
   // Časová dotace kola = počet příkladů × secondsPerQuestion.

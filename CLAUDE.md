@@ -29,7 +29,8 @@ Lokální náhled: `python -m http.server 8765` v kořeni repa.
 - Odpověď bez tlačítka OK: každý stisk se porovná s prefixem správného
   výsledku. Shoda celku → další příklad; stisk mimo prefix → chyba,
   vstup se smaže, příklad zůstává. Tohle je jádro předlohy, neměnit.
-- Délka kola volitelná 10 / 15 / 20 příkladů.
+- Kolo má 10 příkladů (výběr 10/15/20 zrušen 2026-12-21; `roundLengths`
+  s jedinou hodnotou výběr v menu skryje).
 - Časová dotace = počet příkladů × 7 s, odpočítává se. Chyba strhne 3 s.
   Vypršení času = kolo nedokončeno, 0 hvězd.
 - Hvězdy po vyřešení všech příkladů podle průměrného času na příklad

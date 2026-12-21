@@ -85,6 +85,7 @@ button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
   font-size: 1.15rem;
   font-weight: 700;
 }
+.length-picker[hidden] { display: none; }
 .length-options { display: flex; gap: 6px; }
 .length-options button {
   min-width: 58px;
