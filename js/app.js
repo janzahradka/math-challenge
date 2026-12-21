@@ -51,7 +51,7 @@ function renderMenu() {
   LEVELS.forEach((level, i) => {
     const best = store.best[level.id]?.[store.length];
     const li = document.createElement('li');
-    li.className = `level-card c${i % 6}`;
+    li.className = 'level-card';
     li.innerHTML = `
       <div class="level-info">
         <h2>${level.name}</h2>
