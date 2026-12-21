@@ -53,13 +53,13 @@ function renderMenu() {
     const li = document.createElement('li');
     li.className = `level-card c${i % 6}`;
     li.innerHTML = `
-      <div class="level-top">
+      <div class="level-info">
         <h2>${level.name}</h2>
         <span class="level-example">${level.example}</span>
       </div>
       <div class="level-buttons">
-        ${modeButton('start', 'Start', best)}
         ${level.drill ? drillButton(level) : ''}
+        ${modeButton('start', 'Start', best)}
       </div>`;
     li.querySelector('.start').onclick = () => startRound(level, false);
     li.querySelector('.drill')?.addEventListener('click', () => startRound(level, true));

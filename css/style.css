@@ -104,8 +104,12 @@ button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
 
 .level-list { list-style: none; margin: 0; padding: 0 12px 24px; display: grid; gap: 12px; }
 .level-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 72px;
   border-radius: 16px;
-  padding: 10px 12px 12px;
+  padding: 8px 10px 8px 14px;
   color: #2a2a2a;
   box-shadow: 0 3px 8px rgba(0, 0, 0, .25);
 }
@@ -117,45 +121,42 @@ button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
 .level-card.c4 { background: linear-gradient(180deg, #1c6f9c, #0d4b6e); color: #fff; }
 .level-card.c5 { background: linear-gradient(180deg, #f4f4f4, #cfcfcf); }
 
-.level-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 2rem;
-  margin-bottom: 8px;
-}
-.level-card h2 { margin: 0; font-size: 1.05rem; line-height: 1.2; }
+.level-info { flex: 1; min-width: 0; }
+.level-card h2 { margin: 0 0 4px; font-size: 1.05rem; line-height: 1.2; }
 .level-example {
-  flex: none;
-  padding: 2px 8px;
+  display: inline-block;
+  padding: 1px 8px;
   border-radius: 8px;
   background: rgba(0, 0, 0, .5);
   color: #fff;
-  font-size: .95rem;
+  font-size: .9rem;
   font-weight: 700;
   white-space: nowrap;
 }
-.level-buttons { display: flex; gap: 8px; }
+.level-buttons { flex: none; display: flex; gap: 6px; align-items: center; }
 .mode {
-  flex: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 8px 12px;
+  justify-content: center;
+  width: 68px;
+  padding: 5px 4px 4px;
   border: 2px solid #063a55;
-  border-radius: 14px;
+  border-radius: 12px;
   color: #fff;
   background: linear-gradient(180deg, #8ff0f5, #2a8fa8 45%, #0a5a7a);
   text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
 }
-.mode.drill { background: linear-gradient(180deg, #ffe9a8, #c98a00 45%, #8a5a00); border-color: #4a3000; }
-.mode-label { font-size: 1.15rem; font-weight: 800; }
-.mode-stats { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
-.mode-stars { white-space: nowrap; font-size: 1rem; letter-spacing: 1px; }
+.mode.drill {
+  background: linear-gradient(180deg, #ffe9a8, #c98a00 45%, #8a5a00);
+  border-color: #4a3000;
+}
+.mode-label { font-size: 1rem; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.mode.drill .mode-label { font-size: .85rem; }
+.mode-stats { display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+.mode-stars { white-space: nowrap; font-size: .75rem; letter-spacing: 0; }
 .mode .star.off { color: rgba(255, 255, 255, .45); text-shadow: none; }
-.best-time { font-size: .75rem; font-weight: 700; min-height: .85rem; }
+.best-time { font-size: .65rem; font-weight: 700; min-height: .7rem; }
 
 .btn { min-width: 0; padding: 8px 18px; font-size: 1.2rem; border-radius: 16px; }
 
