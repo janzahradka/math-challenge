@@ -363,4 +363,19 @@ button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
   flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%;
   background: #e6eef2; color: #345; font-size: .9rem;
 }
-#menu:has(.install-tip:not([hidden])) .level-list { padding-bottom: 110px; }
+
+/* Patička menu */
+.menu-footer { padding: 4px 16px 28px; text-align: center; color: #0b4a68; }
+.menu-footer p { margin: 10px 0 0; font-size: .8rem; font-weight: 600; opacity: .85; }
+.share-app {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 18px;
+  border: 1px solid #06496a; border-radius: 999px;
+  color: #fff; font: inherit; font-weight: 700; font-size: .95rem;
+  background: linear-gradient(180deg, #52c8ef 0%, #109bd0 50%, #0a78a8 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), 0 3px 0 #06496a, 0 5px 8px rgba(0, 40, 70, .3);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .35);
+}
+.share-app:active { transform: translateY(2px); box-shadow: 0 1px 0 #06496a; }
+.level-list { padding-bottom: 12px; }
+#menu:has(.install-tip:not([hidden])) .menu-footer { padding-bottom: 110px; }

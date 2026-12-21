@@ -408,3 +408,23 @@ if ('serviceWorker' in navigator) {
   });
   addEventListener('appinstalled', hide);
 })();
+
+// Sdílení aplikace z patičky menu: systémové sdílení, jinak zkopírovat odkaz.
+(() => {
+  const url = new URL('.', location.href).href;
+  const label = $('share-label');
+  $('share-app').addEventListener('click', async () => {
+    const data = { title: 'Math Challenge', text: 'Procvič si rychlé počítání:', url };
+    if (navigator.share) {
+      try { await navigator.share(data); } catch { /* zrušeno */ }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      label.textContent = 'Odkaz zkopírován ✓';
+    } catch {
+      label.textContent = url;
+    }
+    setTimeout(() => { label.textContent = 'Sdílet aplikaci'; }, 2500);
+  });
+})();
