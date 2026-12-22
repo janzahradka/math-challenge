@@ -171,9 +171,16 @@ test('Nevím: ukáže odpověď, strhne penalizaci, pak další příklad', () =
   assert.equal(r.press('7', 0), 'ignored'); // během zobrazení se neťuká
   assert.equal(r.skip(), null);
   assert.equal(r.remainingMs, 70000 - GAME.skipPenaltySeconds * 1000);
+  r.tick(3000); // 3 s kouká na odpověď, pak „Dál“
   assert.equal(r.advance(), 'correct');
   assert.equal(r.solved, 1);
   assert.equal(r.result().skipped, 1);
+  // Zkrácení nic neušetří: celkem stojí celých revealSeconds.
+  assert.equal(r.remainingMs, 70000 - GAME.skipPenaltySeconds * 1000 - GAME.revealSeconds * 1000);
+  // Dokoukané zobrazení nic navíc nestrhne.
+  r.skip(); r.tick(GAME.revealSeconds * 1000 + 500); const before = r.remainingMs;
+  r.advance();
+  assert.equal(r.remainingMs, before);
 
   const lvl = LEVELS.find((l) => l.id === 'feet-meters');
   const f = new Round(lvl, GAME, 10);

@@ -43,7 +43,9 @@ Lokální náhled: `python -m http.server 8765` v kořeni repa.
 - Tlačítko „Nevím“ (pod klávesnicí): ukáže správnou odpověď na
   `revealSeconds` (10 s, „Dál“ zkrátí), příklad se pak počítá jako hotový.
   Časomíra **běží dál** — cenou je čas nad odpovědí (rozhodl uživatel),
-  penalizace navíc `skipPenaltySeconds` = 0. Vyprší-li čas během
+  penalizace navíc `skipPenaltySeconds` = 0. „Dál“ strhne zbývající
+  sekundy jako penalizaci, takže „Nevím“ stojí **vždy celých 10 s**
+  (2026-12-22: bez toho šlo kolo proklikat na 3 hvězdy). Vyprší-li čas během
   zobrazení, kolo končí. U převodu stop se ukáže přesná hodnota (`reveal`).
 - Všechna čísla jsou parametry v `js/config.js`, budou se dolaďovat.
 

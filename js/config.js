@@ -21,7 +21,9 @@ export const GAME = {
   // Tlačítko „Nevím“: správná odpověď se ukáže na revealSeconds („Dál“ to
   // zkrátí), příklad se pak počítá jako hotový. Časomíra mezitím běží dál
   // (revealPausesClock: false), takže cenou je čas strávený nad odpovědí;
-  // skipPenaltySeconds je případná penalizace navíc.
+  // skipPenaltySeconds je případná penalizace navíc. Zkrácení přes „Dál“
+  // strhne zbývající sekundy, takže „Nevím“ stojí vždy revealSeconds
+  // (2026-12-22: jinak šlo kolo „proklikat“ na 3 hvězdy).
   revealSeconds: 10,
   revealPausesClock: false,
   skipPenaltySeconds: 0,

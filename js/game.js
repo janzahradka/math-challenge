@@ -139,14 +139,21 @@ export class Round {
     this.penaltyMs += this.game.skipPenaltySeconds * 1000;
     this.input = '';
     this.revealing = true;
+    this.revealStartMs = this.elapsedMs;
     return this.problem.reveal ?? this.problem.answers[0];
   }
 
   // Po zobrazení odpovědi: další příklad (nebo konec, pokud penalizace
   // vyčerpala čas). Vrací 'correct' | 'finished' | 'timeout'.
+  // Zkrátí-li hráč zobrazení („Dál“), zbytek do revealSeconds se strhne
+  // jako penalizace — „Nevím“ tak stojí vždy celých revealSeconds.
   advance() {
     if (!this.revealing) return 'ignored';
     this.revealing = false;
+    if (!this.game.revealPausesClock) {
+      const watched = this.elapsedMs - this.revealStartMs;
+      this.penaltyMs += Math.max(0, this.game.revealSeconds * 1000 - watched);
+    }
     if (this.remainingMs <= 0) {
       this.finished = true;
       this.timedOut = true;
