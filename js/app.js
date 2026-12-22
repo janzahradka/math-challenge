@@ -2,6 +2,7 @@
 
 import { GAME, LEVELS } from './config.js';
 import { Round } from './game.js';
+import { addEntry, bestOf, entriesFor, migrateLegacyBest, removeEntry } from './history.js';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'math-challenge-v1';
@@ -15,8 +16,16 @@ function loadStore() {
   }
 }
 const store = loadStore();
-store.best ??= {}; // best[levelId][length] = {stars, usedSeconds}
 store.length = GAME.roundLengths.includes(store.length) ? store.length : GAME.defaultRoundLength;
+// Historie kol (js/history.js); dřívější store.best se převede na záznam „dřívější nejlepší“.
+const levelById = (id) => LEVELS.find((l) => l.id === id);
+migrateLegacyBest(store, (id, key) => {
+  const lvl = levelById(id);
+  return key === 'drill' ? (lvl?.drill ? lvl.drill.unique * lvl.drill.repeats : 0) : Number(key);
+});
+const bestFor = (levelId, key) => bestOf(entriesFor(store, levelId, key));
+const hasHistory = (lvl) => entriesFor(store, lvl.id, store.length).length > 0
+  || (lvl.drill && entriesFor(store, lvl.id, 'drill').length > 0);
 const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(store));
 
 // ---------- pomocné ----------
@@ -50,13 +59,14 @@ function renderMenu() {
   const list = $('level-list');
   list.innerHTML = '';
   LEVELS.forEach((level, i) => {
-    const best = store.best[level.id]?.[store.length];
+    const best = bestFor(level.id, store.length);
     const li = document.createElement('li');
     li.className = 'level-card';
     li.innerHTML = `
       <div class="level-info">
         <h2>${level.name}</h2>
-        <span class="level-example">${level.example}</span>
+        <span class="level-example">${level.example}</span>${hasHistory(level)
+          ? '<button class="history-link" aria-label="Historie výsledků"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1 14h14M2.5 11l3.5-4 3 2.5L14 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : ''}
       </div>
       <div class="level-buttons">
         ${level.drill ? drillButton(level) : ''}
@@ -64,6 +74,7 @@ function renderMenu() {
       </div>`;
     li.querySelector('.start').onclick = () => startRound(level, false);
     li.querySelector('.drill')?.addEventListener('click', () => startRound(level, true));
+    if (hasHistory(level)) li.querySelector('.level-info').onclick = () => openHistory(level, null);
     list.appendChild(li);
   });
 }
@@ -171,7 +182,7 @@ function modeButton(cls, label, best, aria = label) {
 
 function drillButton(lvl) {
   const n = lvl.drill.unique * lvl.drill.repeats;
-  return modeButton('drill', `Drill ${n}`, store.best[lvl.id]?.drill, `Drill, ${n} otázek`);
+  return modeButton('drill', `Drill ${n}`, bestFor(lvl.id, 'drill'), `Drill, ${n} otázek`);
 }
 
 let drillMode = false;
@@ -274,15 +285,12 @@ function endRound() {
   pause();
   stopRevealUi();
   const r = round.result();
-  if (r.complete) {
-    const bests = (store.best[level.id] ??= {});
-    const key = round.drill ? 'drill' : round.length;
-    const prev = bests[key];
-    if (!prev || r.stars > prev.stars || (r.stars === prev.stars && r.usedSeconds < prev.usedSeconds)) {
-      bests[key] = { stars: r.stars, usedSeconds: r.usedSeconds };
-      save();
-    }
-  }
+  // Do historie jde každé kolo, které hráč dohrál nebo mu vypršel čas (ne přerušené).
+  addEntry(store, level.id, round.drill ? 'drill' : round.length, {
+    t: Date.now(), complete: r.complete, stars: r.stars, usedSeconds: r.usedSeconds,
+    avgSeconds: r.solved ? r.avgSeconds : null, mistakes: r.mistakes, skipped: r.skipped,
+  });
+  save();
   $('result-title').textContent = r.complete ? 'Hotovo!' : 'Čas vypršel';
   $('result-stars').innerHTML = starsHtml(r.stars);
   $('result-stars').setAttribute('aria-label', `${r.stars} hvězdy`);
@@ -339,12 +347,114 @@ $('dunno').addEventListener('click', () => {
 $('quit').onclick = quit;
 $('again').onclick = () => startRound(level);
 $('to-menu').onclick = () => { renderMenu(); show('menu'); };
+$('result-history').onclick = () => openHistory(level, round?.drill ? 'drill' : store.length);
 
 // Při odchodu z aplikace se čas zastaví.
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
   else resume();
 });
+
+// ---------- historie výsledků ----------
+let histLevel = null;
+let histKey = null;
+
+function openHistory(lvl, key) {
+  histLevel = lvl;
+  // Bez zadaného režimu: ten, který má záznamy (normální kolo přednostně).
+  histKey = key ?? (entriesFor(store, lvl.id, store.length).length || !lvl.drill ? store.length : 'drill');
+  renderHistory();
+  const sheet = $('history');
+  sheet.hidden = false;
+  void sheet.offsetWidth;
+  sheet.classList.add('shown');
+}
+
+function closeHistory() {
+  const sheet = $('history');
+  sheet.classList.remove('shown');
+  setTimeout(() => { sheet.hidden = true; }, 250);
+  renderMenu();
+}
+
+const fmtDate = (t) => {
+  const d = new Date(t);
+  return `${d.getDate()}. ${d.getMonth() + 1}. ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+
+function renderHistory() {
+  const lvl = histLevel;
+  $('history-title').textContent = lvl.name;
+  const tabs = $('history-tabs');
+  const modes = [[store.length, `Kolo ${store.length}`]];
+  if (lvl.drill) modes.push(['drill', `Drill ${lvl.drill.unique * lvl.drill.repeats}`]);
+  tabs.hidden = modes.length < 2;
+  tabs.innerHTML = '';
+  for (const [key, label] of modes) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.className = String(key) === String(histKey) ? 'selected' : '';
+    b.setAttribute('aria-pressed', String(String(key) === String(histKey)));
+    b.onclick = () => { histKey = key; renderHistory(); };
+    tabs.appendChild(b);
+  }
+  const entries = entriesFor(store, lvl.id, histKey);
+  $('history-chart').innerHTML = historyChart(entries);
+  const list = $('history-list');
+  list.innerHTML = '';
+  if (!entries.length) {
+    list.innerHTML = '<li class="history-empty">Zatím žádné odehrané kolo.</li>';
+    return;
+  }
+  const best = bestOf(entries);
+  // Nejnovější nahoře; index do pole kvůli mazání.
+  entries.map((e, i) => [e, i]).reverse().forEach(([e, i]) => {
+    const li = document.createElement('li');
+    li.className = `history-row${e.complete ? '' : ' incomplete'}${e === best ? ' best' : ''}`;
+    const when = e.legacy ? 'dřívější nejlepší' : fmtDate(e.t);
+    const score = e.complete
+      ? `<span class="h-stars">${starsHtml(e.stars)}</span> ${e.avgSeconds != null ? `${fmtSec(e.avgSeconds)} s` : ''}`
+      : 'nedokončeno';
+    const extra = e.mistakes == null ? '' : `✗ ${e.mistakes}${e.skipped ? ` · nevím ${e.skipped}` : ''}`;
+    li.innerHTML = `<span class="h-when">${when}${e === best ? ' <b class="h-best">nejlepší</b>' : ''}</span>
+      <span class="h-score">${score}</span><span class="h-extra">${extra}</span>
+      <button class="h-del" aria-label="Smazat záznam">🗑</button>`;
+    li.querySelector('.h-del').onclick = () => {
+      const what = e.legacy ? 'dřívější nejlepší výsledek' : `kolo z ${fmtDate(e.t)}`;
+      if (!confirm(`Smazat ${what}? Nejde to vrátit.`)) return;
+      removeEntry(store, lvl.id, histKey, i);
+      save();
+      renderHistory();
+    };
+    list.appendChild(li);
+  });
+}
+
+// Graf průměrného času na příklad (dokončená kola, nejstarší vlevo).
+// Osa je obrácená: rychlejší = výš, takže zlepšování jde nahoru.
+function historyChart(entries) {
+  const pts = entries.filter((e) => e.complete && e.avgSeconds != null);
+  if (pts.length < 2) {
+    return `<p class="history-chart-empty">${pts.length ? 'Graf se ukáže od dvou dokončených kol.' : ''}</p>`;
+  }
+  const W = 300, H = 130, L = 30, R = 8, T = 8, B = 18;
+  const limits = GAME.stars.filter((s) => Number.isFinite(s.maxAvgSeconds));
+  const vals = pts.map((e) => e.avgSeconds);
+  const lo = Math.max(0, Math.min(...vals, ...limits.map((s) => s.maxAvgSeconds)) - 0.5);
+  const hi = Math.max(...vals, ...limits.map((s) => s.maxAvgSeconds)) + 0.5;
+  const x = (i) => L + (i * (W - L - R)) / (pts.length - 1);
+  const y = (v) => T + ((v - lo) * (H - T - B)) / (hi - lo);
+  const lines = limits.map((s) => `<line x1="${L}" x2="${W - R}" y1="${y(s.maxAvgSeconds)}" y2="${y(s.maxAvgSeconds)}" class="h-limit"/>
+    <text x="${L - 4}" y="${y(s.maxAvgSeconds) + 4}" text-anchor="end" class="h-axis">${s.stars}★</text>`).join('');
+  const poly = pts.map((e, i) => `${x(i).toFixed(1)},${y(e.avgSeconds).toFixed(1)}`).join(' ');
+  const dots = pts.map((e, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(e.avgSeconds).toFixed(1)}" r="3.5"/>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Průměrný čas na příklad v jednotlivých kolech">
+    ${lines}<polyline points="${poly}" class="h-line"/><g class="h-dots">${dots}</g>
+    <text x="${(L + W - R) / 2}" y="${H - 3}" text-anchor="middle" class="h-axis">průměr na příklad · rychlejší = výš</text></svg>`;
+}
+
+$('history-close').onclick = closeHistory;
+$('history').addEventListener('click', (e) => { if (e.target.id === 'history') closeHistory(); });
 
 renderMenu();
 

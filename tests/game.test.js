@@ -187,3 +187,27 @@ test('Nevím: ukáže odpověď, strhne penalizaci, pak další příklad', () =
   const shown = f.skip();
   assert.ok(f.problem.answers.includes(shown), `${f.problem.text}: ${shown}`);
 });
+
+test('historie: přidání, limit, nejlepší, mazání a převod starých dat', async () => {
+  const H = await import('../js/history.js');
+  const store = { best: { 'level-1': { 10: { stars: 3, usedSeconds: 11.3 } }, runway: { drill: { stars: 2, usedSeconds: 96 } } } };
+  H.migrateLegacyBest(store, (id, key) => (key === 'drill' ? 24 : Number(key)));
+  assert.equal(store.best, undefined);
+  const legacy = H.entriesFor(store, 'level-1', '10');
+  assert.equal(legacy.length, 1);
+  assert.ok(legacy[0].legacy && Math.abs(legacy[0].avgSeconds - 1.13) < 1e-9);
+  assert.equal(H.entriesFor(store, 'runway', 'drill')[0].avgSeconds, 4);
+
+  H.addEntry(store, 'level-1', 10, { complete: true, stars: 3, usedSeconds: 20 });
+  H.addEntry(store, 'level-1', 10, { complete: false, stars: 0, usedSeconds: 70 });
+  assert.equal(H.bestOf(H.entriesFor(store, 'level-1', 10)).usedSeconds, 11.3);
+  H.removeEntry(store, 'level-1', 10, 0); // smazat „dřívější nejlepší“
+  assert.equal(H.bestOf(H.entriesFor(store, 'level-1', 10)).usedSeconds, 20);
+  H.removeEntry(store, 'level-1', 10, 0);
+  assert.equal(H.bestOf(H.entriesFor(store, 'level-1', 10)), null); // nedokončené se nepočítá
+
+  for (let i = 0; i < H.HISTORY_LIMIT + 5; i++) H.addEntry(store, 'x', 10, { complete: true, stars: 1, usedSeconds: i });
+  const list = H.entriesFor(store, 'x', 10);
+  assert.equal(list.length, H.HISTORY_LIMIT);
+  assert.equal(list[0].usedSeconds, 5); // nejstarší vypadly
+});

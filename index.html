@@ -82,8 +82,22 @@
       <div class="result-actions">
         <button id="again" class="btn">Hrát znovu</button>
         <button id="to-menu" class="btn btn-secondary">Menu</button>
+        <button id="result-history" class="link-btn">Historie výsledků</button>
       </div>
     </div>
   </section>
+
+  <!-- Historie výsledků levelu (vysouvací panel) -->
+  <div id="history" class="sheet-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-labelledby="history-title">
+      <div class="sheet-head">
+        <h2 id="history-title"></h2>
+        <button id="history-close" class="install-close" aria-label="Zavřít">✕</button>
+      </div>
+      <div id="history-tabs" class="history-tabs"></div>
+      <div id="history-chart" class="history-chart"></div>
+      <ul id="history-list" class="history-list"></ul>
+    </div>
+  </div>
 </body>
 </html>

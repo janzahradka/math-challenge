@@ -14,7 +14,8 @@ Komunikace s uživatelem česky. Obecné postupy: `C:\Projects\playbook`.
 | `js/config.js` | **všechny laditelné hodnoty** (`GAME`) a definice levelů (`LEVELS`) |
 | `js/generator.js` | skládání příkladů podle definice levelu |
 | `js/game.js` | herní logika bez DOM (kolo, vyhodnocení stisků, čas, hvězdy) |
-| `js/app.js` | UI, časovač, ukládání nejlepších výsledků do `localStorage` |
+| `js/app.js` | UI, časovač, panel historie, ukládání do `localStorage` |
+| `js/history.js` | historie kol (`store.history[levelId][10|'drill']`, max 100), nejlepší výsledek se z ní **počítá** — smazání záznamu ho přepočítá; staré `store.best` se převede na záznam „dřívější nejlepší“ |
 | `sw.js` | offline cache — **při změně souborů zvýšit `VERSION`**; síť napřed s `cache: 'no-cache'` (Pages posílá `max-age=600`, bez toho se nová verze projevila až po 10 min) |
 | `tools/make_icons.py` | generuje ikony do `icons/` |
 | `tests/` | `npm test` (Node, bez závislostí) |
