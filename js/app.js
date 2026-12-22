@@ -419,9 +419,9 @@ function renderHistory() {
     li.innerHTML = `<span class="h-when">${when}${e === best ? ' <b class="h-best">nejlepší</b>' : ''}</span>
       <span class="h-score">${score}</span><span class="h-extra">${extra}</span>
       <button class="h-del" aria-label="Smazat záznam">🗑</button>`;
-    li.querySelector('.h-del').onclick = () => {
+    li.querySelector('.h-del').onclick = async () => {
       const what = e.legacy ? 'dřívější nejlepší výsledek' : `kolo z ${fmtDate(e.t)}`;
-      if (!confirm(`Smazat ${what}? Nejde to vrátit.`)) return;
+      if (!await askConfirm(`Smazat ${what}?`, 'Smazání nejde vrátit.', 'Smazat')) return;
       removeEntry(store, lvl.id, histKey, i);
       save();
       renderHistory();
@@ -453,8 +453,29 @@ function historyChart(entries) {
     <text x="${(L + W - R) / 2}" y="${H - 3}" text-anchor="middle" class="h-axis">průměr na příklad · rychlejší = výš</text></svg>`;
 }
 
+// Vlastní potvrzovací okénko (místo systémového confirm()). Vrací Promise<boolean>.
+function askConfirm(title, text, okLabel) {
+  const box = $('confirm');
+  $('confirm-title').textContent = title;
+  $('confirm-text').textContent = text;
+  $('confirm-ok').textContent = okLabel;
+  box.hidden = false;
+  $('confirm-cancel').focus();
+  return new Promise((resolve) => {
+    const done = (v) => {
+      box.hidden = true;
+      $('confirm-ok').onclick = $('confirm-cancel').onclick = box.onclick = null;
+      resolve(v);
+    };
+    $('confirm-ok').onclick = () => done(true);
+    $('confirm-cancel').onclick = () => done(false);
+    box.onclick = (ev) => { if (ev.target === box) done(false); };
+  });
+}
+
 $('history-close').onclick = closeHistory;
 $('history').addEventListener('click', (e) => { if (e.target.id === 'history') closeHistory(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('confirm').hidden) $('confirm-cancel').click(); });
 
 renderMenu();
 

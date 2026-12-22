@@ -431,3 +431,38 @@ button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
 .h-extra { color: #567; white-space: nowrap; font-size: .8rem; }
 .h-del { width: 32px; height: 32px; border: 0; border-radius: 8px; background: #f1f5f8; font-size: .95rem; }
 .history-empty { padding: 12px 0; color: #567; }
+
+/* Potvrzovací okénko */
+.confirm-backdrop {
+  position: fixed; inset: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+  background: rgba(0, 20, 35, .5);
+}
+.confirm-backdrop[hidden] { display: none; }
+.confirm {
+  width: 100%; max-width: 320px; padding: 18px 16px 14px; text-align: center;
+  border-radius: 18px; color: #0b4a68;
+  background: linear-gradient(180deg, #fffaf0 0%, #ffefc7 60%, #fbdd96 100%);
+  border: 1px solid #e8b94f;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .9), 0 4px 0 #c99a3a, 0 12px 28px rgba(0, 20, 35, .45);
+  animation: confirm-in .15s ease-out;
+}
+@keyframes confirm-in { from { transform: scale(.92); opacity: 0; } }
+.confirm h3 { margin: 0 0 6px; font-size: 1.1rem; }
+.confirm p { margin: 0 0 16px; font-size: .9rem; color: #3d6378; }
+.confirm-actions { display: flex; gap: 10px; }
+.confirm-actions button {
+  flex: 1; padding: 10px; border-radius: 12px; font: inherit; font-weight: 800; font-size: 1rem;
+}
+.confirm-cancel {
+  color: #0b4a68; background: linear-gradient(180deg, #fff 0%, #f3f7fa 60%, #dde8ef 100%);
+  border: 2px solid #0b5c7e; box-shadow: 0 3px 0 #8aa7b8;
+}
+/* Smazat: tmavě červená, liší se od Zrušit světlostí i výplní. */
+.confirm-ok {
+  color: #fff; border: 1px solid #5e0d0d;
+  background: linear-gradient(180deg, #d9534f 0%, #b52a26 55%, #8f1b18 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), 0 3px 0 #5e0d0d;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .35);
+}
+.confirm-actions button:active { transform: translateY(2px); box-shadow: none; }
