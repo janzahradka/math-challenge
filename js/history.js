@@ -3,7 +3,7 @@
 // key = délka kola (10) nebo 'drill'. Nejlepší výsledek se počítá z historie,
 // takže smazání záznamu ho rovnou přepočítá.
 
-export const HISTORY_LIMIT = 100; // posledních N kol na level a režim
+export const HISTORY_LIMIT = 100; // posledních N kol na level a režim (+ nejlepší se neztratí)
 
 export function entriesFor(store, levelId, key) {
   return store.history?.[levelId]?.[key] ?? [];
@@ -13,7 +13,13 @@ export function addEntry(store, levelId, key, entry) {
   const byLevel = ((store.history ??= {})[levelId] ??= {});
   const list = (byLevel[key] ??= []);
   list.push(entry);
-  if (list.length > HISTORY_LIMIT) list.splice(0, list.length - HISTORY_LIMIT);
+  trimEntries(list);
+}
+
+// Zkrátí seznam (od nejstaršího) na limit; nejlepší kolo zůstává, i když je staré.
+export function trimEntries(list) {
+  const best = list.length > HISTORY_LIMIT ? bestOf(list) : null;
+  while (list.length > HISTORY_LIMIT) list.splice(list[0] === best ? 1 : 0, 1);
 }
 
 export function removeEntry(store, levelId, key, index) {

@@ -3,6 +3,7 @@
 import { GAME, LEVELS } from './config.js';
 import { Round } from './game.js';
 import { addEntry, bestOf, entriesFor, migrateLegacyBest, removeEntry } from './history.js';
+import { buildExport, countEntries, mergeHistory, parseImport } from './transfer.js';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'math-challenge-v1';
@@ -454,11 +455,19 @@ function historyChart(entries) {
 }
 
 // Vlastní potvrzovací okénko (místo systémového confirm()). Vrací Promise<boolean>.
-function askConfirm(title, text, okLabel) {
+// calm: modré potvrzení místo červeného „Smazat“. text smí mít \n a **tučně**.
+function askConfirm(title, text, okLabel, { calm = false, cancelLabel = 'Zrušit' } = {}) {
   const box = $('confirm');
   $('confirm-title').textContent = title;
-  $('confirm-text').textContent = text;
+  $('confirm-text').replaceChildren(...text.split('**').map((part, i) => {
+    if (i % 2 === 0) return part;
+    const b = document.createElement('b');
+    b.textContent = part;
+    return b;
+  }));
   $('confirm-ok').textContent = okLabel;
+  $('confirm-ok').classList.toggle('calm', calm);
+  $('confirm-cancel').textContent = cancelLabel;
   box.hidden = false;
   $('confirm-cancel').focus();
   return new Promise((resolve) => {
@@ -475,7 +484,118 @@ function askConfirm(title, text, okLabel) {
 
 $('history-close').onclick = closeHistory;
 $('history').addEventListener('click', (e) => { if (e.target.id === 'history') closeHistory(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('confirm').hidden) $('confirm-cancel').click(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!$('confirm').hidden) $('confirm-cancel').click();
+  else if (!$('transfer').hidden) closeTransfer();
+});
+
+// ---------- přenos výsledků souborem (js/transfer.js) ----------
+const MODES = LEVELS.flatMap((l) => [
+  { levelId: l.id, key: store.length },
+  ...(l.drill ? [{ levelId: l.id, key: 'drill' }] : []),
+]);
+const plural = (n, one, few, many) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
+const kol = (n) => `${n} ${plural(n, 'kolo', 'kola', 'kol')}`;
+
+function openTransfer() {
+  const empty = countEntries(store, MODES) === 0;
+  $('transfer-title').textContent = 'Přenést výsledky';
+  $('transfer-main').hidden = false;
+  $('transfer-done').hidden = true;
+  $('export-go').disabled = empty;
+  $('export-text').textContent = empty
+    ? 'Zatím tu nejsou žádné výsledky.'
+    : 'Soubor si pošli třeba mailem a na druhém zařízení ho tady načti.';
+  const sheet = $('transfer');
+  sheet.hidden = false;
+  void sheet.offsetWidth;
+  sheet.classList.add('shown');
+}
+
+function closeTransfer() {
+  const sheet = $('transfer');
+  sheet.classList.remove('shown');
+  setTimeout(() => { sheet.hidden = true; }, 250);
+}
+
+// Telefon a tablet: systémové sdílení (mail, disk…). Počítač: stažení souboru.
+async function exportResults() {
+  const d = new Date();
+  const day = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+  const name = `math-challenge-vysledky-${day}.txt`;
+  const file = new File([buildExport(store, MODES, d)], name, { type: 'text/plain' });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      $('export-text').textContent = '✓ Soubor předán. Na druhém zařízení ho tady načti.';
+      return;
+    } catch (err) {
+      if (err.name === 'AbortError') return; // zrušeno
+    }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  $('export-text').textContent = `✓ Uloženo mezi stažené soubory: ${name}`;
+}
+
+async function importResults(file) {
+  let data;
+  try {
+    if (file.size > 5e6) throw new Error('foreign');
+    data = parseImport(await file.text(), MODES);
+  } catch (err) {
+    const text = err.message === 'newer'
+      ? 'Soubor je z novější verze aplikace. Zavři ji, znovu otevři a zkus to ještě jednou.'
+      : 'Tohle není soubor s výsledky z Math Challenge. Nic se nezměnilo.';
+    if (await askConfirm('✗ Soubor nejde načíst', text, 'Vybrat jiný', { calm: true, cancelLabel: 'Zavřít' })) $('import-file').click();
+    return;
+  }
+  const m = mergeHistory(store, data.history, MODES);
+  const when = data.exported ? ` z ${data.exported.getDate()}. ${data.exported.getMonth() + 1}.` : '';
+  const inFile = `V souboru${when} ${plural(m.total, 'je', 'jsou', 'je')} **${kol(m.total)}**.`;
+  const tooOld = m.tooOld ? `\nStarších kol, která se nevejdou do limitu 100: ${m.tooOld}.` : '';
+  if (!m.added) {
+    const why = m.duplicates ? `${inFile}\nVšechno důležité už tu máš.${tooOld}` : 'V souboru nejsou žádná kola.';
+    if (await askConfirm('Nic nového k přidání', why, 'Vybrat jiný', { calm: true, cancelLabel: 'Zavřít' })) $('import-file').click();
+    return;
+  }
+  const text = `${inFile}\n**${m.added} ${plural(m.added, 'nové', 'nová', 'nových')}** se ${plural(m.added, 'přidá', 'přidají', 'přidá')}`
+    + `${m.duplicates ? `, ${m.duplicates} už tu máš` : ''}.${tooOld}\n`
+    + (m.removed ? `Nejstarších zdejších kol, která vypadnou (limit 100): ${m.removed}.` : 'Tvoje výsledky zůstanou.');
+  if (!await askConfirm('Přidat výsledky?', text, 'Přidat', { calm: true })) return;
+  const old = store.history;
+  store.history = m.history;
+  try {
+    save();
+  } catch {
+    store.history = old;
+    await askConfirm('✗ Výsledky nejde uložit', 'V zařízení asi došlo místo. Nic se nezměnilo.', 'Rozumím', { calm: true, cancelLabel: 'Zavřít' });
+    return;
+  }
+  renderMenu();
+  $('transfer-title').textContent = `✓ ${plural(m.added, 'Přidáno', 'Přidána', 'Přidáno')} ${kol(m.added)}`;
+  $('gains-title').textContent = m.improved.length ? 'Nové nejlepší výsledky' : 'Nejlepší výsledky se nezměnily.';
+  $('gains').innerHTML = m.improved.map(({ levelId, key, best }) =>
+    `<div class="gain"><span>${levelById(levelId).name}${key === 'drill' ? ' · Drill' : ''}</span>
+      <span class="gain-score">${starsHtml(best.stars)} ${fmtSec(best.usedSeconds)} s</span></div>`).join('');
+  $('transfer-main').hidden = true;
+  $('transfer-done').hidden = false;
+}
+
+$('open-transfer').onclick = openTransfer;
+$('transfer-close').onclick = $('transfer-ok').onclick = closeTransfer;
+$('transfer').addEventListener('click', (e) => { if (e.target.id === 'transfer') closeTransfer(); });
+$('export-go').onclick = exportResults;
+$('import-go').onclick = () => $('import-file').click();
+$('import-file').addEventListener('change', (e) => {
+  const [file] = e.target.files;
+  e.target.value = ''; // ať jde vybrat stejný soubor znovu
+  if (file) importResults(file);
+});
 
 renderMenu();
 
@@ -484,6 +604,8 @@ renderMenu();
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
   let pendingReload = false;
+  // Neobnovovat uprostřed kola ani přenosu (výběr souboru vyvolá visibilitychange).
+  const busy = () => (round && !round.finished) || !$('transfer').hidden;
   navigator.serviceWorker.register('sw.js').then((reg) => {
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) reg.update().catch(() => {});
@@ -491,11 +613,11 @@ if ('serviceWorker' in navigator) {
   }).catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
-    if (round && !round.finished) pendingReload = true;
+    if (busy()) pendingReload = true;
     else location.reload();
   });
   document.addEventListener('click', () => {
-    if (pendingReload && (!round || round.finished)) location.reload();
+    if (pendingReload && !busy()) location.reload();
   });
 }
 

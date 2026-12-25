@@ -27,6 +27,10 @@
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg>
         <span id="share-label">Sdílet aplikaci</span>
       </button>
+      <button id="open-transfer" class="share-app transfer" type="button">
+        <svg viewBox="0 0 24 24" width="19" height="19" class="icon" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>
+        <span>Přenést výsledky</span>
+      </button>
       <p>Vyrobil Jan Zahrádka s pomocí Claude AI</p>
     </footer>
     <div id="install-tip" class="install-tip" role="dialog" aria-label="Instalace aplikace" hidden>
@@ -97,6 +101,38 @@
       <div id="history-tabs" class="history-tabs"></div>
       <div id="history-chart" class="history-chart"></div>
       <ul id="history-list" class="history-list"></ul>
+    </div>
+  </div>
+
+  <!-- Přenos výsledků na jiné zařízení (vysouvací panel) -->
+  <div id="transfer" class="sheet-backdrop" hidden>
+    <div class="sheet transfer-sheet" role="dialog" aria-labelledby="transfer-title">
+      <div class="sheet-head">
+        <h2 id="transfer-title">Přenést výsledky</h2>
+        <button id="transfer-close" class="install-close" type="button" aria-label="Zavřít">✕</button>
+      </div>
+      <div id="transfer-main">
+        <p>Výsledky zůstávají jen v tomhle zařízení. Přenést je můžeš v souboru.</p>
+        <div class="transfer-step">
+          <h3>Odsud na jiné zařízení</h3>
+          <p id="export-text" aria-live="polite"></p>
+          <button id="export-go" class="transfer-btn primary" type="button">
+            <svg viewBox="0 0 24 24" width="19" height="19" class="icon" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 14v6h14v-6"/></svg>Uložit do souboru</button>
+        </div>
+        <div class="transfer-step">
+          <h3>Z jiného zařízení sem</h3>
+          <p>Výsledky ze souboru se přidají k těm, které tu už jsou.</p>
+          <button id="import-go" class="transfer-btn" type="button">
+            <svg viewBox="0 0 24 24" width="19" height="19" class="icon" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 14v6h14v-6"/></svg>Načíst ze souboru</button>
+          <input id="import-file" type="file" hidden>
+        </div>
+      </div>
+      <div id="transfer-done" hidden>
+        <p>Najdeš je v historii jednotlivých levelů.</p>
+        <h3 id="gains-title"></h3>
+        <div id="gains"></div>
+        <button id="transfer-ok" class="transfer-btn primary" type="button">Hotovo</button>
+      </div>
     </div>
   </div>
 

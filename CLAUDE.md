@@ -16,6 +16,7 @@ Komunikace s uživatelem česky. Obecné postupy: `C:\Projects\playbook`.
 | `js/game.js` | herní logika bez DOM (kolo, vyhodnocení stisků, čas, hvězdy) |
 | `js/app.js` | UI, časovač, panel historie, ukládání do `localStorage` |
 | `js/history.js` | historie kol (`store.history[levelId][10|'drill']`, max 100), nejlepší výsledek se z ní **počítá** — smazání záznamu ho přepočítá; staré `store.best` se převede na záznam „dřívější nejlepší“ |
+| `js/transfer.js` | přenos výsledků souborem: export, kontrola a sloučení importu (bez DOM); UI je v `app.js` |
 | `sw.js` | offline cache — **při změně souborů zvýšit `VERSION`**; síť napřed s `cache: 'no-cache'` (Pages posílá `max-age=600`, bez toho se nová verze projevila až po 10 min) |
 | `tools/make_icons.py` | generuje ikony do `icons/` |
 | `tests/` | `npm test` (Node, bez závislostí) |
@@ -77,6 +78,16 @@ dokud je vstup začátkem některé z nich. Žádná odpověď nesmí být zač�
 jiné, jinak se příklad uzavře předčasně (hlídá test).
 `id` levelu je klíč uložených výsledků — neměnit (level 1 a 2 mají
 historicky `level-1`, `level-2`).
+
+## Přenos výsledků (rozhodl uživatel 2026-12-25)
+
+- Ručně souborem, bez účtu a serveru: patička menu → „Přenést výsledky“.
+  Telefon nabídne systémové sdílení, počítač soubor stáhne.
+- Import slučuje: stejná kola (čas + výsledek) se nezdvojí, limit 100 platí,
+  ale **nejlepší kolo se nikdy nevyhodí** (platí i při běžném hraní).
+  Smazané kolo se z načteného souboru vrátí. Hráči se nerozlišují.
+- Soubor má příponu `.txt` (uvnitř JSON): `.json` Web Share neposílá.
+- Obsah souboru je cizí vstup, vše musí projít `cleanEntry`.
 
 ## Konvence a pasti
 

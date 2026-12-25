@@ -209,5 +209,6 @@ test('historie: přidání, limit, nejlepší, mazání a převod starých dat',
   for (let i = 0; i < H.HISTORY_LIMIT + 5; i++) H.addEntry(store, 'x', 10, { complete: true, stars: 1, usedSeconds: i });
   const list = H.entriesFor(store, 'x', 10);
   assert.equal(list.length, H.HISTORY_LIMIT);
-  assert.equal(list[0].usedSeconds, 5); // nejstarší vypadly
+  assert.equal(list[0].usedSeconds, 0); // nejlepší zůstává, i když je nejstarší
+  assert.equal(list[1].usedSeconds, 6); // ostatní nejstarší vypadly
 });

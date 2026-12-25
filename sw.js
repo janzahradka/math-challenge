@@ -1,5 +1,5 @@
 // Offline cache. Při každé změně souborů zvýšit VERSION.
-const VERSION = 'v21';
+const VERSION = 'v22';
 const CACHE = `math-challenge-${VERSION}`;
 const FILES = [
   './',
@@ -7,7 +7,7 @@ const FILES = [
   'css/style.css',
   'js/app.js',
   'js/config.js',
-  'js/game.js', 'js/history.js',
+  'js/game.js', 'js/history.js', 'js/transfer.js',
   'js/generator.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
