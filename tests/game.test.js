@@ -212,3 +212,24 @@ test('historie: přidání, limit, nejlepší, mazání a převod starých dat',
   assert.equal(list[0].usedSeconds, 0); // nejlepší zůstává, i když je nejstarší
   assert.equal(list[1].usedSeconds, 6); // ostatní nejstarší vypadly
 });
+
+test('převody jedním směrem a lehčí časy letu', () => {
+  for (let i = 0; i < 500; i++) {
+    const m = generateProblem(byId('meters-to-feet'));
+    assert.ok(m.text.endsWith(' m') && m.unit === 'ft', m.text);
+    const f = generateProblem(byId('feet-to-meters'));
+    assert.ok(f.text.endsWith(' ft') && f.unit === 'm', f.text);
+
+    const e = generateProblem(byId('flight-time-easy'));
+    const [, h, mm, mins] = e.text.match(/^(\d+):(\d\d) \+ (\d+) min$/);
+    assert.equal(Number(mm) % 5, 0, e.text);
+    assert.equal(Number(mins) % 5, 0, e.text);
+    assert.ok(Number(mins) <= 60);
+    const total = Number(h) * 60 + Number(mm) + Number(mins);
+    assert.equal(e.answers[0], `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`);
+
+    const s = generateProblem(byId('flight-time-medium'));
+    const mm2 = s.text.match(/(\d+) min$/);
+    assert.ok(Number(mm2[1]) < 60, s.text);
+  }
+});

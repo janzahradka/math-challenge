@@ -59,25 +59,34 @@ Lokální náhled: `python -m http.server 8765` v kořeni repa.
 4. Násobilka a dělení — dělení vždy beze zbytku (uživatel to potvrdil)
 5. Dvě operace (3 × 12 + 15, 48 ÷ 8 − 23), výsledek může být záporný
 6. Mocniny a odmocniny do 1000 (2² až 31²)
-7. Čas letu h:mm (1:13 + 76 min = 2:29), klávesa „.“ je tu „:“,
-   minuty vždy dvoumístně, většinou přechod přes celou hodinu
+7. Čas letu ve třech obtížnostech (2026-12-25), klávesa „.“ je tu „:“,
+   minuty vždy dvoumístně:
+   - **lehký** (`flight-time-easy`): čas po 5 min + 5–60 min po 5, jen sčítání
+     (1:20 + 15 min), přechod přes hodinu jen občas;
+   - **střední** (`flight-time-medium`): libovolný čas ± 5–55 min (2:37 − 18 min);
+   - **těžký** (`flight-time`, původní level): ± 5–119 min, většinou
+     přechod přes celou hodinu (1:13 + 76 min = 2:29).
 8. Protiběžná dráha: ±18, vždy dvoumístně (22 → 04), 18 ↔ 36 (00 neexistuje)
    — navíc **Drill** (`drill: {unique: 4, repeats: 6}`): 24 otázek ze 4 drah,
    každá 6× (2026-12-20 zvýšeno ze 3), jako promíchané bloky bez opakování hned po sobě
    (A B C D | B D C A | C A D B). Cíl: namemorovat dvojice. Nejlepší
    výsledek drillu se ukládá pod klíčem `drill`. Zapnutý i u násobilky,
    mocnin a stop/metrů; jde přidat ke kterémukoli levelu.
-9. Stopy a metry: dvojice po 500 ft (500 ft = 150 m … 10 000 ft = 3000 m),
-   ptá se oběma směry, uznává přesně hodnotu podle poměru 1000 ft ≈ 300 m
-   (tolerance 0; rozhodl uživatel 2026-12-21 místo dřívějších ±100 ft).
-   Poměr 0,3 se od skutečnosti liší všude o 1,6 % — cílem je rychlý odhad.
+9. Stopy a metry ve třech levelech (2026-12-25): **Metry na stopy**
+   (`meters-to-feet`), **Stopy na metry** (`feet-to-meters`) a mistrovský
+   **Stopy a metry: mistr** (`feet-meters`, původní level, oba směry
+   promíchané). Typ `feetMeters`, směr určuje `directions`. Všechny mají drill.
+   Dvojice po 500 ft (500 ft = 150 m … 10 000 ft = 3000 m), uznává se
+   přesně hodnota podle poměru 1000 ft ≈ 300 m (tolerance 0; rozhodl
+   uživatel 2026-12-21). Poměr 0,3 se od skutečnosti liší všude o 1,6 %.
    Přehled: `docs/stopy-a-metry.md` (generuje `tools/feet_meters_table.mjs`).
 
 Příklad může mít víc přijatelných odpovědí (`answers`); stisk je správně,
 dokud je vstup začátkem některé z nich. Žádná odpověď nesmí být začátkem
 jiné, jinak se příklad uzavře předčasně (hlídá test).
-`id` levelu je klíč uložených výsledků — neměnit (level 1 a 2 mají
-historicky `level-1`, `level-2`).
+`id` levelu je klíč uložených výsledků i přenosových souborů — neměnit
+(level 1 a 2 mají historicky `level-1`, `level-2`; při dělení levelu zůstává
+původní `id` u původního obsahu, nové levely dostanou nové `id`).
 
 ## Přenos výsledků (rozhodl uživatel 2026-12-25)
 

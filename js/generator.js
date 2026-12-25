@@ -91,15 +91,22 @@ function powers(level, rnd) {
 
 // Čas v hodinách a minutách: „1:13 + 76 min = 2:29“.
 const fmtTime = (total) => `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+// Náhodná hodnota z rozsahu {min, max, step?} (step dělí od min).
+const stepped = (r, rnd) => {
+  const step = r.step ?? 1;
+  return r.min + randInt(0, Math.floor((r.max - r.min) / step), rnd) * step;
+};
 function time(level, rnd) {
-  const start = randInt(level.start.min, level.start.max, rnd);
-  const minutes = randInt(level.minutes.min, level.minutes.max, rnd);
+  const start = stepped(level.start, rnd);
+  const minutes = stepped(level.minutes, rnd);
   const op = pick(level.operators, rnd);
   const total = op === '+' ? start + minutes : start - minutes;
   if (total < level.result.min || total > level.result.max) return null;
   // Přednostně příklady, které přetečou přes celou hodinu.
   const crosses = Math.floor(start / 60) !== Math.floor(total / 60);
-  if (!crosses && rnd() < level.crossHourShare) return null;
+  if (!crosses && rnd() < (level.crossHourShare ?? 0)) return null;
+  // Naopak u lehkých levelů přechod přes hodinu jen občas.
+  if (crosses && rnd() < (level.avoidCrossShare ?? 0)) return null;
   return simple(`${fmtTime(start)} ${SYMBOL[op]} ${minutes} min`, fmtTime(total));
 }
 
@@ -112,8 +119,10 @@ function runway(level, rnd) {
 }
 
 // Stopy ↔ metry podle přibližného poměru (1000 ft ≈ 300 m) s pevnou tolerancí.
+// directions: ['toMeters'] / ['toFeet'] / obojí (výchozí).
 function feetMeters(level, rnd) {
-  const toMeters = rnd() < 0.5;
+  const dirs = level.directions ?? ['toMeters', 'toFeet'];
+  const toMeters = pick(dirs, rnd) === 'toMeters';
   const src = toMeters ? level.feet : level.meters;
   const steps = Math.floor((src.max - src.min) / src.step);
   const value = src.min + randInt(0, steps, rnd) * src.step;

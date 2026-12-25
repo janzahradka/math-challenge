@@ -131,10 +131,39 @@ export const LEVELS = [
     base: { min: 2, max: 31 }, // 31² = 961, tedy do 1000
     kinds: ['square', 'root'],
   },
+  // Čas letu ve třech obtížnostech (2026-12-25): lehký a střední jsou nové,
+  // těžký je původní level (id 'flight-time' zůstává kvůli uloženým výsledkům).
+  {
+    id: 'flight-time-easy',
+    name: 'Čas letu: lehký',
+    short: 'Čas lehký',
+    example: '1:20 + 15 min = ?',
+    type: 'time',
+    keys: { '.': ':' },
+    start: { min: 0, max: 3 * 60 + 55, step: 5 }, // jen časy po 5 minutách
+    minutes: { min: 5, max: 60, step: 5 }, // 5, 10 … 60 min
+    operators: ['+'],
+    result: { min: 0, max: 4 * 60 + 55 },
+    crossHourShare: 0,
+    avoidCrossShare: 0.5, // přes celou hodinu zhruba každý třetí příklad
+  },
+  {
+    id: 'flight-time-medium',
+    name: 'Čas letu: střední',
+    short: 'Čas střední',
+    example: '2:37 − 18 min = ?',
+    type: 'time',
+    keys: { '.': ':' },
+    start: { min: 0, max: 4 * 60 + 59 },
+    minutes: { min: 5, max: 55 }, // vždy méně než hodina
+    operators: ['+', '-'],
+    result: { min: 0, max: 5 * 60 + 59 },
+    crossHourShare: 0.5,
+  },
   {
     id: 'flight-time',
-    name: 'Čas letu (h:mm)',
-    short: 'Čas',
+    name: 'Čas letu: těžký',
+    short: 'Čas těžký',
     example: '1:13 + 76 min = ?',
     type: 'time',
     keys: { '.': ':' },
@@ -154,11 +183,41 @@ export const LEVELS = [
     // promíchané tak, aby stejná dráha nešla hned po sobě.
     drill: { unique: 4, repeats: 6 },
   },
+  // Převody stop a metrů (2026-12-25): nejdřív každý směr zvlášť, pak
+  // původní level jako mistrovský s oběma směry (id 'feet-meters' zůstává).
+  {
+    id: 'meters-to-feet',
+    name: 'Metry na stopy',
+    short: 'm → ft',
+    example: '450 m ≈ ? ft',
+    directions: ['toFeet'],
+    type: 'feetMeters',
+    metersPerFoot: 0.3,
+    feet: { min: 500, max: 10000, step: 500 },
+    meters: { min: 150, max: 3000, step: 150 },
+    toleranceFeet: 0,
+    toleranceMeters: 0,
+    drill: { unique: 4, repeats: 6 },
+  },
+  {
+    id: 'feet-to-meters',
+    name: 'Stopy na metry',
+    short: 'ft → m',
+    example: '2500 ft ≈ ? m',
+    directions: ['toMeters'],
+    type: 'feetMeters',
+    metersPerFoot: 0.3,
+    feet: { min: 500, max: 10000, step: 500 },
+    meters: { min: 150, max: 3000, step: 150 },
+    toleranceFeet: 0,
+    toleranceMeters: 0,
+    drill: { unique: 4, repeats: 6 },
+  },
   {
     id: 'feet-meters',
-    name: 'Stopy a metry',
+    name: 'Stopy a metry: mistr',
     short: 'ft ↔ m',
-    example: '2500 ft ≈ ? m',
+    example: '? ft ⇄ ? m',
     drill: { unique: 4, repeats: 6 },
     type: 'feetMeters',
     metersPerFoot: 0.3, // 1000 ft ≈ 300 m
